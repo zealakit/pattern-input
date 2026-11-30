@@ -324,7 +324,7 @@ test("vue: SSR render has no window access and renders initial value", () => {
     const { NumberInput } = await import("./dist/index.js");
     const app = createSSRApp({ render: () => h(NumberInput, { modelValue: 5, options: {} }) });
     const html = await renderToString(app);
-    console.log(typeof window, html.includes('value="5"'));
+    console.log(\`\${typeof window} \${html.includes('value="5"')}\`);
   `;
   const output = execFileSync(
     process.execPath,

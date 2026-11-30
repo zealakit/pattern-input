@@ -375,7 +375,7 @@ test("react: renderToString has no window access and renders initial text", () =
     const html = renderToString(
       createElement(NumberInput, { maximumFractionDigits: 2, defaultValue: 5 }),
     );
-    console.log(typeof window, html.includes('value="5"'));
+    console.log(\`\${typeof window} \${html.includes('value="5"')}\`);
   `;
   const output = execFileSync(
     process.execPath,

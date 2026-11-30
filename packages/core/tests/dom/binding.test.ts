@@ -361,7 +361,7 @@ test("dom: import and attach are no-ops without a window (SSR)", () => {
     const otp = dom.attachOtpGroup(null, null, () => []);
     detach();
     otp();
-    console.log(dom.isBrowser(), typeof detach, typeof otp.refresh);
+    console.log(\`\${dom.isBrowser()} \${typeof detach} \${typeof otp.refresh}\`);
   `;
   const output = execFileSync(
     process.execPath,
