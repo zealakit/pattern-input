@@ -1,6 +1,6 @@
 {
   "name": "@zealakit/pattern-input-core",
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0-beta.2",
   "private": true,
   "description": "Internal framework-independent kernel for pattern input fields: state machines, parsers, and prop getters. Private: bundled into each adapter package, never published to npm.",
   "keywords": [
