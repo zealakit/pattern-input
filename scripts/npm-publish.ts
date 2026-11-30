@@ -772,8 +772,17 @@ function preflight(
   return tarballs;
 }
 
-function publishPackage(tarball: string): void {
-  runInherited("npm", ["publish", tarball, "--access", "public"], PROJECT_ROOT);
+/** Prereleases go to `next`, releases to `latest`; never a prerelease on `latest`. */
+function publishTagFor(version: string): "next" | "latest" {
+  return version.includes("-") ? "next" : "latest";
+}
+
+function publishPackage(tarball: string, version: string): void {
+  runInherited(
+    "npm",
+    ["publish", tarball, "--access", "public", "--tag", publishTagFor(version)],
+    PROJECT_ROOT,
+  );
 }
 
 function printSummary(published: string[], failed: PackageConfig | null): void {
@@ -806,7 +815,7 @@ function publishTargets(
     );
 
     try {
-      publishPackage(tarball);
+      publishPackage(tarball, pkg.manifest.version);
       published.push(`${pkg.manifest.name}@${pkg.manifest.version}`);
     } catch (error) {
       printSummary(published, pkg);
