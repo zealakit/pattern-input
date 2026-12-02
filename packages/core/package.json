@@ -1,6 +1,6 @@
 {
   "name": "@zealakit/pattern-input",
-  "version": "1.0.0-beta.2",
+  "version": "1.0.0-beta.3",
   "private": false,
   "description": "Headless, framework-agnostic kernel for pattern input fields: state machines, parsers, and prop getters.",
   "keywords": [

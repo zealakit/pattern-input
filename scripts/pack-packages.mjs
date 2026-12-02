@@ -9,7 +9,7 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join, relative } from "node:path";
+import { dirname, join, posix, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -72,7 +72,15 @@ async function sanitizeTarball(tarball) {
     }
 
     await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
-    execFileSync("tar", ["-czf", tarball, "-C", stage, "package"]);
+    const packFiles = (await walk(pkgDir))
+      .map((file) => relative(stage, file).split(sep).join(posix.sep))
+      .sort();
+    const listFile = join(stage, ".tar-files");
+    await writeFile(listFile, `${packFiles.join("\n")}\n`);
+    await rm(tarball, { force: true });
+    execFileSync("tar", ["-czf", tarball, "-C", stage, "-T", listFile], {
+      env: { ...process.env, COPYFILE_DISABLE: "1" },
+    });
   } finally {
     await rm(stage, { recursive: true, force: true });
   }
