@@ -7,8 +7,8 @@ import {
   type MaskedOptions,
   PatternInputError,
   resolveMaskedOptions,
-} from "@zealakit/pattern-input-core";
-import { attachInput, isBrowser } from "@zealakit/pattern-input-core/dom";
+} from "@zealakit/pattern-input";
+import { attachInput, isBrowser } from "@zealakit/pattern-input/attach";
 import { applyProps, type AttributeProps } from "./apply-props.js";
 
 export type MaskedInputOptions = FieldControllerOptions<string, MaskedOptions>;

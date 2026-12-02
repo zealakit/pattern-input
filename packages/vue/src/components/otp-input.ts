@@ -1,4 +1,4 @@
-import { isBrowser } from "@zealakit/pattern-input-core/dom";
+import { isBrowser } from "@zealakit/pattern-input/attach";
 import {
   defineComponent,
   h,

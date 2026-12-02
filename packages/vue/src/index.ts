@@ -21,14 +21,14 @@ export type {
   OtpState,
   PatternInputErrorCode,
   ValueChange,
-} from "@zealakit/pattern-input-core";
+} from "@zealakit/pattern-input";
 export {
   CONTRACT_VERSION,
   GETTER_NAMES,
   INSTANCE_API,
   MaskPatternError,
   PatternInputError,
-} from "@zealakit/pattern-input-core";
+} from "@zealakit/pattern-input";
 export type { NumberInputOptions } from "./composables/use-number-input.js";
 export { useNumberInput } from "./composables/use-number-input.js";
 export type { MaskedInputOptions } from "./composables/use-masked-input.js";

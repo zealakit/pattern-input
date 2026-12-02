@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { effectScope, shallowRef, type EffectScope } from "vue";
-import type { FieldControllerOptions } from "@zealakit/pattern-input-core";
+import type { FieldControllerOptions } from "@zealakit/pattern-input";
 import {
   useMaskedInput,
   useNumberInput,

@@ -4,11 +4,11 @@ import {
   getOtpHiddenInputProps,
   getOtpSlotProps,
   resolveOtpOptions,
-} from "@zealakit/pattern-input-core";
+} from "@zealakit/pattern-input";
 import {
   attachOtpGroup,
   createOtpSlotRegistry,
-} from "@zealakit/pattern-input-core/dom";
+} from "@zealakit/pattern-input/attach";
 import { computed, type MaybeRefOrGetter, onScopeDispose, toValue } from "vue";
 import { useFieldController } from "./use-field-controller.js";
 

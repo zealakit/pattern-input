@@ -11,7 +11,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@zealakit/pattern-input-vanilla": "workspace:*"
+    "@zealakit/pattern-input": "workspace:^",
+    "@zealakit/pattern-input-vanilla": "workspace:*",
+    "@zealakit/ui-engine": "^1.0.0-beta.1"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

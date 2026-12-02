@@ -1,6 +1,6 @@
 import { writable } from "svelte/store";
-import { attachInput } from "@zealakit/pattern-input-core/dom";
-import type { FieldController } from "@zealakit/pattern-input-core";
+import { attachInput } from "@zealakit/pattern-input/attach";
+import type { FieldController } from "@zealakit/pattern-input";
 
 /** Shared factory: a readable store of state plus attach/sync helpers. */
 export function createFieldStore<

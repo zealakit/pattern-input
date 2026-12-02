@@ -11,12 +11,12 @@ import {
   type OtpSlotProps,
   PatternInputError,
   resolveOtpOptions,
-} from "@zealakit/pattern-input-core";
+} from "@zealakit/pattern-input";
 import {
   attachOtpGroup,
   isBrowser,
   type OtpSlotList,
-} from "@zealakit/pattern-input-core/dom";
+} from "@zealakit/pattern-input/attach";
 import { applyProps, type AttributeProps } from "./apply-props.js";
 
 export type OtpInputOptions = FieldControllerOptions<string, OtpOptions> & {

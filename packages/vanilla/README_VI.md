@@ -12,11 +12,10 @@ Gắn hành vi nhập số, nhập theo mẫu (mask) và mã OTP vào các thẻ
 ## Install
 
 ```bash
-npm i @zealakit/pattern-input-vanilla
-npm i @zealakit/ui-engine   # peer
+pnpm add @zealakit/pattern-input @zealakit/pattern-input-vanilla @zealakit/ui-engine
 ```
 
-`@zealakit/ui-engine` (`^1.0.0-beta.1`) là peer dependency bắt buộc.
+`@zealakit/pattern-input` và `@zealakit/ui-engine` (`^1.0.0-beta.1`) là peer dependency bắt buộc.
 
 ## Number input
 

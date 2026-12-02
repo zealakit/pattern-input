@@ -6,7 +6,7 @@
 
 面向 Vanilla TypeScript、React、Vue 和 Svelte 的 number、masked 与一次性验证码（OTP）输入框无头行为原语。
 
-- **Core** — 内部共享内核，负责解析、格式化、光标状态和唯一的 DOM 绑定层。它被打包进每个适配器，不单独发布。
+- **Core** — `@zealakit/pattern-input`，共享内核，负责解析、格式化、光标状态以及 `./attach` DOM 绑定层。
 - **Adapters** — 每个框架一个包，遵循同一套 prop-getter 契约。
 - **SSR 安全** — 导入包时绝不会访问浏览器全局对象。
 
@@ -29,26 +29,31 @@ Pattern Input 负责格式化、光标与选区、键盘导航、剪贴板粘贴
 
 | Package | Framework/Runtime | Documentation |
 | --- | --- | --- |
+| `@zealakit/pattern-input` | Headless Core | [README](https://github.com/zealakit/pattern-input/blob/main/packages/core/README_CN.md) |
 | `@zealakit/pattern-input-vanilla` | Vanilla JS / TS | [README](https://github.com/zealakit/pattern-input/blob/main/packages/vanilla/README_CN.md) |
 | `@zealakit/pattern-input-react` | React 18 / 19 | [README](https://github.com/zealakit/pattern-input/blob/main/packages/react/README_CN.md) |
 | `@zealakit/pattern-input-vue` | Vue 3.5+ | [README](https://github.com/zealakit/pattern-input/blob/main/packages/vue/README_CN.md) |
 | `@zealakit/pattern-input-svelte` | Svelte 5 | [README](https://github.com/zealakit/pattern-input/blob/main/packages/svelte/README_CN.md) |
 
-为你的框架安装一个适配器即可。应用本身已提供框架运行时，因此只需添加适配器。每个适配器都打包了 `@zealakit/pattern-input-core`，该包不会发布到 npm；你无需安装或配置 core。
+请安装 core、对应框架的适配器以及 `@zealakit/ui-engine`（或仅安装 core + `@zealakit/ui-engine` 用于无头场景）。
 
 ## Installation
 
 ```bash
-npm i @zealakit/pattern-input-vanilla
-npm i @zealakit/ui-engine   # peer
-npm i @zealakit/pattern-input-react
-npm i @zealakit/ui-engine   # peer
-npm i @zealakit/pattern-input-vue
-npm i @zealakit/ui-engine   # peer
-npm i @zealakit/pattern-input-svelte
-npm i @zealakit/ui-engine   # peer
+# React
+pnpm add @zealakit/pattern-input @zealakit/pattern-input-react @zealakit/ui-engine
 
-# or yarn, pnpm, ...
+# Vue
+pnpm add @zealakit/pattern-input @zealakit/pattern-input-vue @zealakit/ui-engine
+
+# Svelte
+pnpm add @zealakit/pattern-input @zealakit/pattern-input-svelte @zealakit/ui-engine
+
+# Vanilla
+pnpm add @zealakit/pattern-input @zealakit/pattern-input-vanilla @zealakit/ui-engine
+
+# Headless core only
+pnpm add @zealakit/pattern-input @zealakit/ui-engine
 ```
 
 ## Status

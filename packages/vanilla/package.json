@@ -43,11 +43,10 @@
     },
     "./package.json": "./package.json"
   },
-  "dependencies": {
-    "@zealakit/pattern-input-core": "workspace:^"
-  },
+  "dependencies": {},
   "devDependencies": {
     "happy-dom": "^21.0.4",
+    "@zealakit/pattern-input": "workspace:^",
     "@zealakit/ui-engine": "^1.0.0-beta.1"
   },
   "scripts": {
@@ -66,6 +65,7 @@
     "access": "public"
   },
   "peerDependencies": {
+    "@zealakit/pattern-input": "workspace:^",
     "@zealakit/ui-engine": "^1.0.0-beta.1"
   }
 }

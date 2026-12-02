@@ -12,11 +12,10 @@ Composables and render-function components for number, masked, and one-time-code
 ## Install
 
 ```bash
-npm i @zealakit/pattern-input-vue
-npm i @zealakit/ui-engine   # peer
+pnpm add @zealakit/pattern-input @zealakit/pattern-input-vue @zealakit/ui-engine
 ```
 
-`@zealakit/ui-engine` (`^1.0.0-beta.1`) is a required peer dependency.
+`@zealakit/pattern-input` and `@zealakit/ui-engine` (`^1.0.0-beta.1`) are required peer dependencies.
 
 ## Number input
 

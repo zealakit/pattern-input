@@ -5,7 +5,7 @@ import {
   useRef,
   useSyncExternalStore,
 } from "react";
-import type { FieldController } from "@zealakit/pattern-input-core";
+import type { FieldController } from "@zealakit/pattern-input";
 import type { Ref } from "react";
 import { composeRefs } from "../utils/merge-props.js";
 

@@ -2,7 +2,7 @@ import {
   createNumberController,
   getNumberInputProps,
   resolveNumberOptions,
-} from "@zealakit/pattern-input-core";
+} from "@zealakit/pattern-input";
 import { createFieldStore } from "./create-field.js";
 
 export type NumberInputOptions = Parameters<typeof createNumberController>[0];

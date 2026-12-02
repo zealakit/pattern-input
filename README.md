@@ -6,7 +6,7 @@
 
 Headless behavioral primitives for number, masked, and one-time-code input fields in Vanilla TypeScript, React, Vue, and Svelte.
 
-- **Core** — an internal shared kernel for parsing, formatting, caret state, and the one DOM binding. It is bundled inside every adapter and never published on its own.
+- **Core** — `@zealakit/pattern-input`, the shared kernel for parsing, formatting, caret state, and the `./attach` DOM binding.
 - **Adapters** — one package per framework, exposing the same prop-getter contract.
 - **SSR-safe** — importing a package never touches browser globals.
 
@@ -29,26 +29,31 @@ Pattern Input handles formatting, caret and selection, keyboard navigation, clip
 
 | Package | Framework/Runtime | Documentation |
 | --- | --- | --- |
+| `@zealakit/pattern-input` | Headless Core | [README](https://github.com/zealakit/pattern-input/blob/main/packages/core/README.md) |
 | `@zealakit/pattern-input-vanilla` | Vanilla JS / TS | [README](https://github.com/zealakit/pattern-input/blob/main/packages/vanilla/README.md) |
 | `@zealakit/pattern-input-react` | React 18 / 19 | [README](https://github.com/zealakit/pattern-input/blob/main/packages/react/README.md) |
 | `@zealakit/pattern-input-vue` | Vue 3.5+ | [README](https://github.com/zealakit/pattern-input/blob/main/packages/vue/README.md) |
 | `@zealakit/pattern-input-svelte` | Svelte 5 | [README](https://github.com/zealakit/pattern-input/blob/main/packages/svelte/README.md) |
 
-Install one adapter for your framework. Your app already provides the framework runtime, so you only add the adapter. Each adapter bundles `@zealakit/pattern-input-core`, which is not published to npm; you never install or configure core directly.
+Install core, one adapter for your framework, and `@zealakit/ui-engine` (or just core + `@zealakit/ui-engine` for headless use).
 
 ## Installation
 
 ```bash
-npm i @zealakit/pattern-input-vanilla
-npm i @zealakit/ui-engine   # peer
-npm i @zealakit/pattern-input-react
-npm i @zealakit/ui-engine   # peer
-npm i @zealakit/pattern-input-vue
-npm i @zealakit/ui-engine   # peer
-npm i @zealakit/pattern-input-svelte
-npm i @zealakit/ui-engine   # peer
+# React
+pnpm add @zealakit/pattern-input @zealakit/pattern-input-react @zealakit/ui-engine
 
-# or yarn, pnpm, ...
+# Vue
+pnpm add @zealakit/pattern-input @zealakit/pattern-input-vue @zealakit/ui-engine
+
+# Svelte
+pnpm add @zealakit/pattern-input @zealakit/pattern-input-svelte @zealakit/ui-engine
+
+# Vanilla
+pnpm add @zealakit/pattern-input @zealakit/pattern-input-vanilla @zealakit/ui-engine
+
+# Headless core only
+pnpm add @zealakit/pattern-input @zealakit/ui-engine
 ```
 
 ## Status

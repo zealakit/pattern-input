@@ -1,5 +1,5 @@
 import { defineComponent, h, type PropType } from "vue";
-import { isBrowser } from "@zealakit/pattern-input-core/dom";
+import { isBrowser } from "@zealakit/pattern-input/attach";
 import {
   useMaskedInput,
   type MaskedInputOptions,

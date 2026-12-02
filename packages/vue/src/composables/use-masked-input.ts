@@ -3,7 +3,7 @@ import {
   createMaskedController,
   getMaskedInputProps,
   resolveMaskedOptions,
-} from "@zealakit/pattern-input-core";
+} from "@zealakit/pattern-input";
 import { useFieldController, useInputElement } from "./use-field-controller.js";
 
 export type MaskedInputOptions = Parameters<typeof createMaskedController>[0];

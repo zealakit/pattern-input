@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import type { FieldControllerOptions } from "@zealakit/pattern-input-core";
+import type { FieldControllerOptions } from "@zealakit/pattern-input";
 import {
   createMaskedInput,
   createNumberInput,

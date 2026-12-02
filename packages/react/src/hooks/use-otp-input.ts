@@ -11,13 +11,13 @@ import {
   type OtpSlotProps,
   resolveOtpOptions,
   toReactProps,
-} from "@zealakit/pattern-input-core";
+} from "@zealakit/pattern-input";
 import {
   attachOtpGroup,
   createOtpSlotRegistry,
   type OtpDetach,
   type OtpSlotRef,
-} from "@zealakit/pattern-input-core/dom";
+} from "@zealakit/pattern-input/attach";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useFieldController } from "./use-field-controller.js";
 

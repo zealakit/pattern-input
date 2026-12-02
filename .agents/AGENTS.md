@@ -2,7 +2,7 @@
 
 Zealakit Pattern Input is a **pnpm monorepo** of headless, framework-agnostic behavioral
 primitives for specialized input fields — number, masked, and one-time-code (OTP) — for Vanilla
-TypeScript, React, Vue, and Svelte. There is one shared kernel (`@zealakit/pattern-input-core`);
+TypeScript, React, Vue, and Svelte. There is one shared kernel (`@zealakit/pattern-input`);
 adapters are thin and idiomatic to their framework.
 
 This file is the root agent guidance. `.agents/` is the single source of truth for
@@ -23,7 +23,7 @@ when adding support for another source tree; keep hard rules here.
 
 | Area | Path | Package |
 | --- | --- | --- |
-| Internal framework-agnostic kernel (`.`, `./dom`) | `packages/core/` | `@zealakit/pattern-input-core` |
+| Internal framework-agnostic kernel (`.`, `./dom`) | `packages/core/` | `@zealakit/pattern-input` |
 | Imperative DOM adapter | `packages/vanilla/` | `@zealakit/pattern-input-vanilla` |
 | React adapter | `packages/react/` | `@zealakit/pattern-input-react` |
 | Vue adapter | `packages/vue/` | `@zealakit/pattern-input-vue` |
@@ -88,8 +88,8 @@ pnpm monitor      # dependency dashboard at http://127.0.0.1:4177
   adapters never bind `value` reactively, which is what keeps re-renders from moving the caret.
 - **Public packaging:** only the four adapters are published to npm. Core is `"private": true`
   and never published: `scripts/bundle-core.mjs` copies the built core into each adapter tarball
-  (`dist/vendor/core/`, both entries), rewrites `@zealakit/pattern-input-core` and
-  `@zealakit/pattern-input-core/dom` imports to relative paths, and replaces the core dependency
+  (`dist/vendor/core/`, both entries), rewrites `@zealakit/pattern-input` and
+  `@zealakit/pattern-input/dom` imports to relative paths, and replaces the core dependency
   with core's own runtime dependencies. Page-global core state must go through a
   `globalThis` + `Symbol.for` key, never a bare module-level variable, so adapters bundling
   separate copies still share it. Never document core as an install or configuration entry point.

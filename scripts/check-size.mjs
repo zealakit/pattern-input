@@ -55,7 +55,13 @@ for (const adapter of adapters) {
       minify: true,
       format: "esm",
       write: false,
-      external: adapter.external,
+      external: [
+        ...adapter.external,
+        "@zealakit/pattern-input",
+        "@zealakit/pattern-input/*",
+        "@zealakit/ui-engine",
+        "@zealakit/ui-engine/*",
+      ],
       plugins: [
         {
           name: "external-svelte-components",

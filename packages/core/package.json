@@ -1,8 +1,8 @@
 {
-  "name": "@zealakit/pattern-input-core",
+  "name": "@zealakit/pattern-input",
   "version": "1.0.0-beta.2",
-  "private": true,
-  "description": "Internal framework-independent kernel for pattern input fields: state machines, parsers, and prop getters. Private: bundled into each adapter package, never published to npm.",
+  "private": false,
+  "description": "Headless, framework-agnostic kernel for pattern input fields: state machines, parsers, and prop getters.",
   "keywords": [
     "number-input",
     "masked-input",
@@ -38,12 +38,16 @@
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
-    "./dom": {
-      "types": "./dist/dom/index.d.ts",
-      "import": "./dist/dom/index.js",
-      "default": "./dist/dom/index.js"
+    "./attach": {
+      "types": "./dist/attach/index.d.ts",
+      "import": "./dist/attach/index.js",
+      "default": "./dist/attach/index.js"
     },
     "./package.json": "./package.json"
+  },
+  "dependencies": {},
+  "peerDependencies": {
+    "@zealakit/ui-engine": "^1.0.0-beta.1"
   },
   "devDependencies": {
     "happy-dom": "^21.0.4",
@@ -61,5 +65,8 @@
   },
   "main": "./dist/index.js",
   "module": "./dist/index.js",
-  "types": "./dist/index.d.ts"
+  "types": "./dist/index.d.ts",
+  "publishConfig": {
+    "access": "public"
+  }
 }

@@ -7,8 +7,8 @@ import {
   type NumberOptions,
   PatternInputError,
   resolveNumberOptions,
-} from "@zealakit/pattern-input-core";
-import { attachInput, isBrowser } from "@zealakit/pattern-input-core/dom";
+} from "@zealakit/pattern-input";
+import { attachInput, isBrowser } from "@zealakit/pattern-input/attach";
 import { applyProps, type AttributeProps } from "./apply-props.js";
 
 export type NumberInputOptions = FieldControllerOptions<

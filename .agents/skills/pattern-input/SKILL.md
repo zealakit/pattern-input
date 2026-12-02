@@ -66,7 +66,7 @@ string.
 
 ## DOM binding
 
-`@zealakit/pattern-input-core/dom` is the only place DOM events become controller events.
+`@zealakit/pattern-input/dom` is the only place DOM events become controller events.
 
 - `attachInput(el, controller, { platform? })` returns a `Detach`. It maps `beforeinput`
   (`insertText`/`insertReplacementText` → insert, `insertFromPaste`/`insertFromDrop` → paste,

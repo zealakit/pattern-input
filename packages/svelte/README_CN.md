@@ -12,11 +12,10 @@
 ## Install
 
 ```bash
-npm i @zealakit/pattern-input-svelte
-npm i @zealakit/ui-engine   # peer
+pnpm add @zealakit/pattern-input @zealakit/pattern-input-svelte @zealakit/ui-engine
 ```
 
-`@zealakit/ui-engine`（`^1.0.0-beta.1`）为必需的对等依赖（peer dependency）。
+`@zealakit/pattern-input` 与 `@zealakit/ui-engine`（`^1.0.0-beta.1`）为必需的对等依赖（peer dependency）。
 
 ## Number input
 

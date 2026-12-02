@@ -1,8 +1,8 @@
 import type {
   FieldController,
   FieldControllerOptions,
-} from "@zealakit/pattern-input-core";
-import { attachInput } from "@zealakit/pattern-input-core/dom";
+} from "@zealakit/pattern-input";
+import { attachInput } from "@zealakit/pattern-input/attach";
 import {
   computed,
   type ComputedRef,

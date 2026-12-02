@@ -1,18 +1,82 @@
-import { spawnSync } from "node:child_process";
-import { mkdir, readdir, rm } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { execFileSync, spawnSync } from "node:child_process";
+import {
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  stat,
+  writeFile,
+} from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { bundleCoreIntoTarball } from "./bundle-core.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const output = join(root, "artifacts");
-// Core is private: it is never packed on its own, only bundled into each adapter.
 const packages = [
+  "@zealakit/pattern-input",
   "@zealakit/pattern-input-vanilla",
   "@zealakit/pattern-input-react",
   "@zealakit/pattern-input-vue",
   "@zealakit/pattern-input-svelte",
 ];
+
+async function walk(dir) {
+  const entries = await readdir(dir);
+  const files = [];
+  for (const name of entries) {
+    const full = join(dir, name);
+    const info = await stat(full);
+    if (info.isDirectory()) {
+      files.push(...(await walk(full)));
+    } else {
+      files.push(full);
+    }
+  }
+  return files;
+}
+
+async function sanitizeTarball(tarball) {
+  const stage = await mkdtemp(join(tmpdir(), "pattern-input-pack-"));
+  try {
+    execFileSync("tar", ["-xzf", tarball, "-C", stage]);
+    const pkgDir = join(stage, "package");
+    const files = await walk(pkgDir);
+    for (const file of files) {
+      const rel = relative(pkgDir, file).replaceAll("\\", "/");
+      if (rel.startsWith("dist/vendor/core")) {
+        throw new Error(`${tarball}: unexpected ${rel}`);
+      }
+    }
+
+    const manifestPath = join(pkgDir, "package.json");
+    const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+    delete manifest.devDependencies;
+
+    for (const field of [
+      "dependencies",
+      "peerDependencies",
+      "optionalDependencies",
+    ]) {
+      for (const [dep, range] of Object.entries(manifest[field] ?? {})) {
+        if (
+          typeof range === "string" &&
+          /^(workspace:|link:|file:)/.test(range)
+        ) {
+          throw new Error(
+            `${tarball}: ${field}.${dep} contains forbidden protocol "${range}"`,
+          );
+        }
+      }
+    }
+
+    await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+    execFileSync("tar", ["-czf", tarball, "-C", stage, "package"]);
+  } finally {
+    await rm(stage, { recursive: true, force: true });
+  }
+}
 
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
@@ -30,7 +94,7 @@ for (const name of packages) {
 
 for (const file of await readdir(output)) {
   if (file.endsWith(".tgz")) {
-    bundleCoreIntoTarball(join(output, file));
-    console.log(`bundled core into ${file}`);
+    await sanitizeTarball(join(output, file));
+    console.log(`packed ${file}`);
   }
 }

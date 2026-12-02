@@ -1,18 +1,30 @@
-# @zealakit/pattern-input-core
+# @zealakit/pattern-input
 
 [English](https://github.com/zealakit/pattern-input/blob/main/packages/core/README.md) | [Tiếng Việt](https://github.com/zealakit/pattern-input/blob/main/packages/core/README_VI.md) | [中文](https://github.com/zealakit/pattern-input/blob/main/packages/core/README_CN.md)
 
 ![Zealakit Pattern Input cover](https://github.com/zealakit/pattern-input/blob/main/assets/images/pattern-input-cover.jpg?raw=true)
 
-Pattern Input 的内部、与框架无关的内核。私有、不发布：它以 `dist/vendor/core/` 的形式打包进每个适配器 tarball。暴露两个入口——纯 `.` 入口与 `./dom` 的 DOM 绑定。
+Pattern Input 的与框架无关的无头内核。它对外暴露两个公共入口——纯 `.` 入口与 `./attach` 的 DOM 绑定辅助入口。
 
 > **Note**
-> Core 不是安装目标。不要把它加入 `package.json`：每个适配器都已内置。只在本仓库内部导入它。
+> 本包不提供 CSS、不提供类名，也不内置校验引擎。你可以直接使用 `@zealakit/pattern-input` 的无头状态机，或搭配框架适配器使用。
+
+## Install
+
+```bash
+# Headless core only
+pnpm add @zealakit/pattern-input @zealakit/ui-engine
+
+# Or with a framework adapter (example: React)
+pnpm add @zealakit/pattern-input @zealakit/pattern-input-react @zealakit/ui-engine
+```
+
+`@zealakit/ui-engine`（`^1.0.0-beta.1`）为必需的对等依赖（peer dependency）。
 
 ## Status
 
-- 入口：`.`（纯 reducer、解析器、prop getter、控制器）与 `./dom`（DOM 绑定）——已实现并有核心测试覆盖。
-- 检查：`tsconfig.pure.json` 证明纯入口不依赖 DOM；打包脚本会把两个入口都内置到每个适配器。
+- 入口：`.`（纯 reducer、解析器、prop getter、控制器）与 `./attach`（DOM 绑定辅助入口）——已实现并由核心测试覆盖。
+- 检查：`tsconfig.pure.json` 证明纯入口不依赖 DOM。
 
 ## License
 

@@ -63,9 +63,9 @@ test("[X36] own packages, the engine, docs and lockfiles pass", () => {
     writeFileSync(
       join(root, "package.json"),
       JSON.stringify({
-        name: "@zealakit/pattern-input",
+        name: "@zealakit/pattern-input-workspace",
         dependencies: {
-          "@zealakit/pattern-input-core": "workspace:*",
+          "@zealakit/pattern-input": "workspace:*",
           "@zealakit/ui-engine": "^1.0.0-beta.1",
         },
       }),

@@ -9,8 +9,8 @@ import {
   getNumberInputProps,
   resolveNumberOptions,
   toReactProps,
-} from "@zealakit/pattern-input-core";
-import { attachInput } from "@zealakit/pattern-input-core/dom";
+} from "@zealakit/pattern-input";
+import { attachInput } from "@zealakit/pattern-input/attach";
 import {
   useElementBinding,
   useFieldController,

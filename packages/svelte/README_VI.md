@@ -12,11 +12,10 @@ Factory store-shaped, Svelte actions và component cho trường nhập số, ma
 ## Install
 
 ```bash
-npm i @zealakit/pattern-input-svelte
-npm i @zealakit/ui-engine   # peer
+pnpm add @zealakit/pattern-input @zealakit/pattern-input-svelte @zealakit/ui-engine
 ```
 
-`@zealakit/ui-engine` (`^1.0.0-beta.1`) là peer dependency bắt buộc.
+`@zealakit/pattern-input` và `@zealakit/ui-engine` (`^1.0.0-beta.1`) là peer dependency bắt buộc.
 
 ## Number input
 

@@ -193,9 +193,15 @@ importers:
 
   examples/nextjs:
     dependencies:
+      '@zealakit/pattern-input':
+        specifier: workspace:^
+        version: link:../../packages/core
       '@zealakit/pattern-input-react':
         specifier: workspace:*
         version: link:../../packages/react
+      '@zealakit/ui-engine':
+        specifier: ^1.0.0-beta.1
+        version: 1.0.0-beta.1
       next:
         specifier: ^16.4.6
         version: 16.4.6(@babel/core@7.29.13)(@playwright/test@1.65.1)(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -221,9 +227,15 @@ importers:
 
   examples/react:
     dependencies:
+      '@zealakit/pattern-input':
+        specifier: workspace:^
+        version: link:../../packages/core
       '@zealakit/pattern-input-react':
         specifier: workspace:*
         version: link:../../packages/react
+      '@zealakit/ui-engine':
+        specifier: ^1.0.0-beta.1
+        version: 1.0.0-beta.1
       react:
         specifier: ^19.2.0
         version: 19.3.1
@@ -249,9 +261,15 @@ importers:
 
   examples/svelte:
     dependencies:
+      '@zealakit/pattern-input':
+        specifier: workspace:^
+        version: link:../../packages/core
       '@zealakit/pattern-input-svelte':
         specifier: workspace:*
         version: link:../../packages/svelte
+      '@zealakit/ui-engine':
+        specifier: ^1.0.0-beta.1
+        version: 1.0.0-beta.1
       svelte:
         specifier: ^5.41.0
         version: 5.58.0
@@ -271,9 +289,15 @@ importers:
 
   examples/vanilla:
     dependencies:
+      '@zealakit/pattern-input':
+        specifier: workspace:^
+        version: link:../../packages/core
       '@zealakit/pattern-input-vanilla':
         specifier: workspace:*
         version: link:../../packages/vanilla
+      '@zealakit/ui-engine':
+        specifier: ^1.0.0-beta.1
+        version: 1.0.0-beta.1
     devDependencies:
       typescript:
         specifier: ^5.9.3
@@ -284,9 +308,15 @@ importers:
 
   examples/vue:
     dependencies:
+      '@zealakit/pattern-input':
+        specifier: workspace:^
+        version: link:../../packages/core
       '@zealakit/pattern-input-vue':
         specifier: workspace:*
         version: link:../../packages/vue
+      '@zealakit/ui-engine':
+        specifier: ^1.0.0-beta.1
+        version: 1.0.0-beta.1
       vue:
         specifier: ^3.5.22
         version: 3.5.45(typescript@5.9.3)
@@ -314,10 +344,6 @@ importers:
         version: 21.0.4
 
   packages/react:
-    dependencies:
-      '@zealakit/pattern-input-core':
-        specifier: workspace:^
-        version: link:../core
     devDependencies:
       '@testing-library/react':
         specifier: ^16.3.3
@@ -328,6 +354,9 @@ importers:
       '@types/react-dom':
         specifier: ^19.3.0
         version: 19.3.0(@types/react@19.3.0)
+      '@zealakit/pattern-input':
+        specifier: workspace:^
+        version: link:../core
       '@zealakit/ui-engine':
         specifier: ^1.0.0-beta.1
         version: 1.0.0-beta.1
@@ -342,14 +371,13 @@ importers:
         version: 19.3.1(react@19.3.1)
 
   packages/svelte:
-    dependencies:
-      '@zealakit/pattern-input-core':
-        specifier: workspace:^
-        version: link:../core
     devDependencies:
       '@sveltejs/package':
         specifier: ^3.0.2
         version: 3.0.3(svelte@5.58.0)(typescript@6.0.3)
+      '@zealakit/pattern-input':
+        specifier: workspace:^
+        version: link:../core
       '@zealakit/ui-engine':
         specifier: ^1.0.0-beta.1
         version: 1.0.0-beta.1
@@ -364,11 +392,10 @@ importers:
         version: 4.7.8(picomatch@4.0.7)(svelte@5.58.0)(typescript@6.0.3)
 
   packages/vanilla:
-    dependencies:
-      '@zealakit/pattern-input-core':
+    devDependencies:
+      '@zealakit/pattern-input':
         specifier: workspace:^
         version: link:../core
-    devDependencies:
       '@zealakit/ui-engine':
         specifier: ^1.0.0-beta.1
         version: 1.0.0-beta.1
@@ -377,14 +404,13 @@ importers:
         version: 21.0.4
 
   packages/vue:
-    dependencies:
-      '@zealakit/pattern-input-core':
-        specifier: workspace:^
-        version: link:../core
     devDependencies:
       '@vue/test-utils':
         specifier: ^2.6.0
         version: 2.6.0(@vue/compiler-dom@3.5.45)(@vue/server-renderer@3.5.45)(vue@3.5.45(typescript@6.0.3))
+      '@zealakit/pattern-input':
+        specifier: workspace:^
+        version: link:../core
       '@zealakit/ui-engine':
         specifier: ^1.0.0-beta.1
         version: 1.0.0-beta.1

@@ -1,18 +1,30 @@
-# @zealakit/pattern-input-core
+# @zealakit/pattern-input
 
 [English](https://github.com/zealakit/pattern-input/blob/main/packages/core/README.md) | [Tiếng Việt](https://github.com/zealakit/pattern-input/blob/main/packages/core/README_VI.md) | [中文](https://github.com/zealakit/pattern-input/blob/main/packages/core/README_CN.md)
 
 ![Zealakit Pattern Input cover](https://github.com/zealakit/pattern-input/blob/main/assets/images/pattern-input-cover.jpg?raw=true)
 
-Internal framework-independent kernel for Pattern Input. Private and never published: it is bundled into every adapter tarball as `dist/vendor/core/`. It exposes two entries — the pure `.` surface and the DOM binding at `./dom`.
+Framework-independent headless kernel for Pattern Input. It exposes two public entries — the pure `.` surface and the DOM attach helpers at `./attach`.
 
 > **Note**
-> Core is not an install target. Do not add it to your `package.json`: every adapter already contains it. Import it only inside this repository.
+> This package ships no CSS, no classes, and no validation engine. Use `@zealakit/pattern-input` directly for headless state machines, or pair it with a framework adapter.
+
+## Install
+
+```bash
+# Headless core only
+pnpm add @zealakit/pattern-input @zealakit/ui-engine
+
+# Or with a framework adapter (example: React)
+pnpm add @zealakit/pattern-input @zealakit/pattern-input-react @zealakit/ui-engine
+```
+
+`@zealakit/ui-engine` (`^1.0.0-beta.1`) is a required peer dependency.
 
 ## Status
 
-- Entries: `.` (pure reducers, parsers, prop getters, controller) and `./dom` (the DOM binding) — implemented and covered by the core test suite.
-- Checks: `tsconfig.pure.json` proves the pure entry stays DOM-free; the packaging script vendors both entries into each adapter.
+- Entries: `.` (pure reducers, parsers, prop getters, controller) and `./attach` (DOM attach helpers) — implemented and covered by the core test suite.
+- Checks: `tsconfig.pure.json` proves the pure entry stays DOM-free.
 
 ## License
 
