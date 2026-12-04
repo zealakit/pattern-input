@@ -1,5 +1,5 @@
 import type { FieldController } from "../controller/controller.js";
-import type { KeyPlatform } from "../shared/index.js";
+import { indexToAnchor, type KeyPlatform } from "../shared/index.js";
 import {
   createCompositionGuard,
   isImeComposing,
@@ -20,7 +20,12 @@ type Listener = {
 function diffText(
   previous: string,
   next: string,
-): { readonly inserted: string; readonly removed: number } {
+): {
+  readonly start: number;
+  readonly previousEnd: number;
+  readonly inserted: string;
+  readonly removed: number;
+} {
   let start = 0;
   while (
     start < previous.length &&
@@ -28,6 +33,13 @@ function diffText(
     previous[start] === next[start]
   ) {
     start += 1;
+  }
+  if (
+    start > 0 &&
+    previous.charCodeAt(start - 1) >= 0xd800 &&
+    previous.charCodeAt(start - 1) <= 0xdbff
+  ) {
+    start -= 1;
   }
   let previousEnd = previous.length;
   let nextEnd = next.length;
@@ -39,7 +51,17 @@ function diffText(
     previousEnd -= 1;
     nextEnd -= 1;
   }
+  if (
+    previousEnd < previous.length &&
+    previous.charCodeAt(previousEnd) >= 0xdc00 &&
+    previous.charCodeAt(previousEnd) <= 0xdfff
+  ) {
+    previousEnd += 1;
+    nextEnd += 1;
+  }
   return {
+    start,
+    previousEnd,
     inserted: next.slice(start, nextEnd),
     removed: previousEnd - start,
   };
@@ -161,12 +183,43 @@ export function attachInput<
       return;
     }
     const diff = diffText(lastText, next);
-    if (diff.inserted !== "") {
-      dispatch({ type: "insert", text: diff.inserted });
-    } else if (diff.removed > 0) {
-      for (let index = 0; index < diff.removed; index += 1) {
-        dispatch({ type: "delete", direction: "backward", unit: "char" });
+    const view = controller.getView();
+    const units = view.map.units;
+    let rawStart = -1;
+    let rawEnd = -1;
+    if (diff.removed > 0) {
+      for (let index = 0; index < units.length; index += 1) {
+        const unit = units[index];
+        if (diff.start < unit.end && diff.previousEnd > unit.start) {
+          if (rawStart === -1) {
+            rawStart = index;
+          }
+          rawEnd = index + 1;
+        }
       }
+    }
+
+    if (rawStart !== -1 && rawEnd > rawStart) {
+      dispatch({
+        type: "select",
+        selection: {
+          anchor: { offset: rawStart, affinity: "before" },
+          focus: { offset: rawEnd, affinity: "before" },
+        },
+      });
+    } else if (diff.inserted !== "" && units.length > 0) {
+      const anchor = indexToAnchor(view.map, diff.start);
+      dispatch({
+        type: "select",
+        selection: { anchor, focus: anchor },
+      });
+    }
+
+    if (diff.inserted !== "") {
+      const eventType = [...diff.inserted].length > 1 ? "paste" : "insert";
+      dispatch({ type: eventType, text: diff.inserted });
+    } else if (rawStart !== -1 && rawEnd > rawStart) {
+      dispatch({ type: "delete", direction: "backward", unit: "char" });
     }
     render();
   };

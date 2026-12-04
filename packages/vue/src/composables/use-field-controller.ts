@@ -43,6 +43,7 @@ export function useFieldController<
 
   onScopeDispose(() => {
     unsubscribe();
+    controller.destroy();
   });
 
   return { controller, state: computed(() => current.value) };

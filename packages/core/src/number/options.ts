@@ -128,11 +128,13 @@ function timesTen(value: string): string {
   return `${negative ? "-" : ""}${trimmed || "0"}`;
 }
 
+const MAX_FRACTION_DIGITS = 100;
+
 function fractionDigits(value: number | undefined, fallback: number): number {
   if (value === undefined) {
     return fallback;
   }
-  if (!Number.isInteger(value) || value < 0) {
+  if (!Number.isInteger(value) || value < 0 || value > MAX_FRACTION_DIGITS) {
     throw new NumberOptionsError("fraction");
   }
   return value;

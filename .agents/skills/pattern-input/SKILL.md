@@ -15,11 +15,11 @@ it never wraps a plain-text `<input>`.
 ## Package graph
 
 ```
-packages/core  (private, bundled — never published)
-   ├── "."      pure: state machines, parsers, prop getters, controller
-   └── "./dom"  the one shared DOM binding: beforeinput, IME, clipboard, selection
+packages/core  (@zealakit/pattern-input — published peer dependency)
+   ├── "."        pure: state machines, parsers, prop getters, controller
+   └── "./attach" the one shared DOM binding: beforeinput, IME, clipboard, selection
         ▲
-        │  workspace:^ (bundled into each tarball as dist/vendor/core/)
+        │  peerDependency
         ├── packages/vanilla   @zealakit/pattern-input-vanilla
         ├── packages/react     @zealakit/pattern-input-react
         ├── packages/vue       @zealakit/pattern-input-vue
@@ -383,7 +383,7 @@ selection; framework adapters never bind `value` reactively.
 
 - `pnpm size` — esbuild gzip budget per adapter × field (current ceiling 10 kB; the original 6 kB
   target was not reachable with the shared controller+kernel, numbers are recorded in the READMEs).
-- `pnpm pack:packages` — four adapter tarballs with core vendored at `dist/vendor/core/`.
+- `pnpm pack:packages` — five release tarballs (`@zealakit/pattern-input` and four adapters) in `artifacts/`.
 - `node scripts/check-packages.mjs` — manifest, tarball contents, and DOM-free import checks.
 - `pnpm release:check` — the full chain; `pnpm npm:publish:check` adds the publish dry run.
 - `pnpm e2e` — Playwright against all five examples (not part of `pnpm check`).

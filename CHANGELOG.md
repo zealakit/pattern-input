@@ -1,7 +1,7 @@
 # Changelog
 
 All notable changes to this project are documented here. Every package shares one version;
-`@zealakit/pattern-input-core` stays private and is bundled into each adapter.
+`@zealakit/pattern-input` is a required peer dependency of each adapter.
 
 ## Unreleased (engine)
 
@@ -9,8 +9,8 @@ No version is set and nothing here is published (D23).
 
 ### Breaking
 
-- **`@zealakit/ui-engine` (`^1.0.0-beta.1`) is a required peer for every adapter.** Install it next
-  to the package: `npm i @zealakit/ui-engine @zealakit/pattern-input-react`.
+- **`@zealakit/pattern-input` and `@zealakit/ui-engine` (`^1.0.0-beta.1`) are required peers for every adapter.** Install them next
+  to the package: `npm i @zealakit/pattern-input @zealakit/pattern-input-react @zealakit/ui-engine`.
 - The controllers use the engine's composition guard and IME gate (E2/E30/E31) instead of their own
   copies. Behaviour is unchanged.
 

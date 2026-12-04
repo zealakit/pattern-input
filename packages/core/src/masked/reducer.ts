@@ -72,7 +72,7 @@ function rebuild(
     raw,
     alternativeIndex,
     resolved,
-    caret(clampOffset(caretOffset, raw.length), "after"),
+    caret(clampOffset(caretOffset, [...raw].length), "after"),
     state,
     { invalidReason: overrides.invalidReason ?? null },
   );
@@ -93,14 +93,17 @@ function applyInsert(
   text: string,
   resolved: ResolvedMaskedOptions,
 ): MaskedState {
+  const bounded =
+    text.length > MAX_INPUT_CHARS ? text.slice(0, MAX_INPUT_CHARS) : text;
   const alternative = currentAlternative(state, resolved);
+  const rawChars = [...state.rawValue];
   const range = selectedRange(state.selection);
-  const start = clampOffset(range.start, state.rawValue.length);
-  const end = clampOffset(range.end, state.rawValue.length);
-  let raw = `${state.rawValue.slice(0, start)}${state.rawValue.slice(end)}`;
+  const start = clampOffset(range.start, rawChars.length);
+  const end = clampOffset(range.end, rawChars.length);
+  let chars = [...rawChars.slice(0, start), ...rawChars.slice(end)];
   let cursor = start;
 
-  for (const char of text) {
+  for (const char of bounded) {
     const literalRun = literalsBefore(alternative, cursor);
     if (literalRun !== "" && literalRun.includes(char)) {
       continue;
@@ -109,13 +112,13 @@ function applyInsert(
     if (!slot) {
       // The current alternative is full. A longer alternative may still take
       // the character, which is how "first match wins" switches as raw grows.
-      if (cursor === raw.length) {
-        const candidate = `${raw}${char}`;
+      if (cursor === chars.length) {
+        const candidate = `${chars.join("")}${char}`;
         const index = pickAlternative(resolved, candidate);
         const fit = fitRaw(resolved.mask.alternatives[index], candidate);
         if (fit.rejectedAt === undefined && fit.accepted === candidate) {
-          raw = candidate;
-          cursor += 1;
+          chars = [...candidate];
+          cursor = chars.length;
           continue;
         }
       }
@@ -125,10 +128,26 @@ function applyInsert(
     if (accepted === null) {
       return state;
     }
-    raw = `${raw.slice(0, cursor)}${accepted}${raw.slice(cursor)}`;
-    cursor += 1;
+    const acceptedChars = [...accepted];
+    const candidateChars = [...chars];
+    candidateChars.splice(cursor, 0, ...acceptedChars);
+    if (acceptedChars.length > 1) {
+      const candidate = candidateChars.join("");
+      const nextAlt =
+        resolved.mask.alternatives[pickAlternative(resolved, candidate)];
+      const fit = fitRaw(nextAlt, candidate);
+      if (
+        fit.rejectedAt !== undefined ||
+        [...fit.accepted].length !== candidateChars.length
+      ) {
+        return state;
+      }
+    }
+    chars = candidateChars;
+    cursor += acceptedChars.length;
   }
 
+  const raw = chars.join("");
   if (raw === state.rawValue) {
     return state;
   }
@@ -143,22 +162,22 @@ function applyDelete(
   },
   resolved: ResolvedMaskedOptions,
 ): MaskedState {
-  const raw = state.rawValue;
+  const rawChars = [...state.rawValue];
   const range = selectedRange(state.selection);
-  const start = clampOffset(range.start, raw.length);
-  const end = clampOffset(range.end, raw.length);
+  const start = clampOffset(range.start, rawChars.length);
+  const end = clampOffset(range.end, rawChars.length);
 
   if (start !== end) {
     return rebuild(
       state,
-      `${raw.slice(0, start)}${raw.slice(end)}`,
+      [...rawChars.slice(0, start), ...rawChars.slice(end)].join(""),
       start,
       resolved,
       { invalidReason: null },
     );
   }
 
-  const offset = clampOffset(state.selection.focus.offset, raw.length);
+  const offset = clampOffset(state.selection.focus.offset, rawChars.length);
   let from = offset;
   let to = offset;
 
@@ -166,12 +185,12 @@ function applyDelete(
     if (event.direction === "backward") {
       from = Math.max(0, offset - 1);
     } else {
-      to = Math.min(raw.length, offset + 1);
+      to = Math.min(rawChars.length, offset + 1);
     }
   } else if (event.direction === "backward") {
     from = 0;
   } else {
-    to = raw.length;
+    to = rawChars.length;
   }
 
   if (from === to) {
@@ -179,7 +198,7 @@ function applyDelete(
   }
   return rebuild(
     state,
-    `${raw.slice(0, from)}${raw.slice(to)}`,
+    [...rawChars.slice(0, from), ...rawChars.slice(to)].join(""),
     from,
     resolved,
     { invalidReason: null },
@@ -196,26 +215,32 @@ function applyPaste(
     return state;
   }
 
+  const rawChars = [...state.rawValue];
   const range = selectedRange(state.selection);
-  const start = clampOffset(range.start, state.rawValue.length);
-  const end = clampOffset(range.end, state.rawValue.length);
-  let raw = `${state.rawValue.slice(0, start)}${state.rawValue.slice(end)}`;
+  const start = clampOffset(range.start, rawChars.length);
+  const end = clampOffset(range.end, rawChars.length);
+  let chars = [...rawChars.slice(0, start), ...rawChars.slice(end)];
   let cursor = start;
   let accepted = 0;
 
   for (const char of extracted) {
-    const candidate = `${raw.slice(0, cursor)}${char}${raw.slice(cursor)}`;
+    const candidateChars = [
+      ...chars.slice(0, cursor),
+      char,
+      ...chars.slice(cursor),
+    ];
+    const candidate = candidateChars.join("");
     const fit = fitRaw(
       resolved.mask.alternatives[pickAlternative(resolved, candidate)],
       candidate,
     );
     if (
       fit.rejectedAt !== undefined ||
-      fit.accepted.length !== candidate.length
+      [...fit.accepted].length !== candidateChars.length
     ) {
       break;
     }
-    raw = fit.accepted;
+    chars = [...fit.accepted];
     cursor += 1;
     accepted += 1;
   }
@@ -223,7 +248,9 @@ function applyPaste(
   if (accepted === 0) {
     return state;
   }
-  return rebuild(state, raw, cursor, resolved, { invalidReason: null });
+  return rebuild(state, chars.join(""), cursor, resolved, {
+    invalidReason: null,
+  });
 }
 
 function applySetValue(
@@ -241,7 +268,7 @@ function applySetValue(
     raw,
     pickAlternative(resolved, raw),
     resolved,
-    caret(raw.length, "before"),
+    caret([...raw].length, "before"),
     state,
     { invalidReason: null, committedRaw: raw, composing: null },
   );
@@ -350,7 +377,7 @@ export function maskedReducer(
         state.selection,
         event.to,
         event.extend,
-        state.rawValue.length,
+        [...state.rawValue].length,
       );
       return selection === state.selection
         ? state
@@ -408,7 +435,7 @@ export function maskedReducer(
         raw,
         pickAlternative(resolved, raw),
         resolved,
-        caret(raw.length, "before"),
+        caret([...raw].length, "before"),
         state,
         { invalidReason: null, composing: null },
       );

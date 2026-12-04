@@ -39,12 +39,13 @@ export function isMaskedComplete(
   raw: string,
   alternative: CompiledAlternative,
 ): boolean {
+  const rawLength = [...raw].length;
   let cursor = 0;
   for (const token of alternative.tokens) {
     if (token.kind !== "slot") {
       continue;
     }
-    if (cursor < raw.length) {
+    if (cursor < rawLength) {
       cursor += 1;
       continue;
     }
@@ -130,7 +131,7 @@ export function createMaskedStateFrom(
     initialRaw,
     alternativeIndex,
     resolved,
-    caret(initialRaw.length, "before"),
+    caret([...initialRaw].length, "before"),
     base,
     { committedRaw: initialRaw },
   );

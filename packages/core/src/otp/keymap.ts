@@ -7,7 +7,7 @@ import type { OtpState } from "./state.js";
 export function otpKeyToEvent(
   key: KeyInput,
   _state: OtpState,
-  _resolved: ResolvedOtpOptions,
+  resolved: ResolvedOtpOptions,
 ): OtpEvent | null {
   if (key.isComposing) {
     return null;
@@ -16,11 +16,13 @@ export function otpKeyToEvent(
     return null;
   }
 
+  const rtl = (key.dir ?? resolved.dir) === "rtl";
+
   switch (key.key) {
     case "ArrowLeft":
-      return { type: "move", to: "prev", extend: false };
+      return { type: "move", to: rtl ? "next" : "prev", extend: false };
     case "ArrowRight":
-      return { type: "move", to: "next", extend: false };
+      return { type: "move", to: rtl ? "prev" : "next", extend: false };
     case "Home":
       return { type: "move", to: "start", extend: false };
     case "End":

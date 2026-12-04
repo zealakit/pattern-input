@@ -209,6 +209,14 @@ export function attachOtpGroup(
       if (key.isComposing || key.keyCode === 229) {
         return;
       }
+      const dirAttr = slot.closest("[dir]")?.getAttribute("dir")?.toLowerCase();
+      const dir =
+        dirAttr === "rtl" || dirAttr === "ltr"
+          ? dirAttr
+          : typeof getComputedStyle === "function" &&
+              getComputedStyle(slot).direction === "rtl"
+            ? "rtl"
+            : undefined;
       const handled = controller.handleKey({
         key: key.key,
         shiftKey: key.shiftKey,
@@ -216,6 +224,7 @@ export function attachOtpGroup(
         ctrlKey: key.ctrlKey,
         metaKey: key.metaKey,
         isComposing: key.isComposing,
+        ...(dir === undefined ? {} : { dir }),
       });
       if (handled) {
         event.preventDefault();

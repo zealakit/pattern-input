@@ -16,6 +16,7 @@ import {
 } from "../dist/index.js";
 import GroupedOtp from "./support/GroupedOtp.svelte";
 import SparseOtp from "./support/SparseOtp.svelte";
+import OneWayOtp from "./support/OneWayOtp.svelte";
 import type { Vector } from "./support/vector-types.ts";
 import { runVectorWithSvelte } from "./support/run-vector-svelte.ts";
 
@@ -301,4 +302,54 @@ test("factory options reset to their defaults when set back to undefined", () =>
   field.sync();
 
   assert.ok(!field.getInputProps().disabled);
+});
+
+test("svelte: createFieldStore unsubscribes on last subscriber drop and destroy stops updates", () => {
+  const field = createNumberInput(() => ({}));
+  let calls = 0;
+  const unsubscribe = field.subscribe(() => {
+    calls += 1;
+  });
+  assert.equal(calls, 1);
+
+  field.setValue(42);
+  assert.equal(calls, 2);
+
+  unsubscribe();
+  field.setValue(99);
+  assert.equal(
+    calls,
+    2,
+    "unsubscribed store no longer receives controller updates",
+  );
+
+  field.destroy();
+  assert.equal(field.undo(), false, "destroyed controller clears undo history");
+});
+
+test("svelte: one-way controlled InputOTP rejects unapproved changes without mutating prop", () => {
+  const proposals: string[] = [];
+  const otp = mountInto(OneWayOtp, {
+    value: "12",
+    onchange: (change: { value: string }) => {
+      proposals.push(change.value);
+    },
+  });
+  const slots = otp.slots();
+  assert.deepEqual(
+    slots.map((slot) => slot.value),
+    ["1", "2", "", ""],
+  );
+
+  slots[2].focus();
+  beforeInput(slots[2], "insertText", "3");
+  flushSync();
+
+  assert.deepEqual(proposals, ["123"]);
+  assert.deepEqual(
+    slots.map((slot) => slot.value),
+    ["1", "2", "", ""],
+    "rejected one-way controlled change must not mutate value",
+  );
+  otp.stop();
 });

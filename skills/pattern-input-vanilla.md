@@ -2,7 +2,7 @@
 
 Use this skill when integrating `@zealakit/pattern-input-vanilla` into a plain TypeScript app.
 
-- Install: `npm i @zealakit/pattern-input-vanilla` and `npm i @zealakit/ui-engine` (`^1.0.0-beta.1` peer)
+- Install: `npm i @zealakit/pattern-input @zealakit/pattern-input-vanilla @zealakit/ui-engine` (`@zealakit/pattern-input` and `@zealakit/ui-engine` `^1.0.0-beta.1` peers)
 - You own the elements and the styling; the package never creates elements, ships no CSS and no
   validation engine.
 

@@ -371,3 +371,28 @@ test("composable options reset to their defaults when set back to undefined", as
   assert.ok(!field.getInputProps().disabled);
   wrapper.unmount();
 });
+
+test("vue: unmount destroys controller", () => {
+  let field: ReturnType<typeof useNumberInput> | undefined;
+  const wrapper = mount(
+    defineComponent({
+      setup() {
+        field = useNumberInput({});
+        return () => h("div");
+      },
+    }),
+  );
+  assert.ok(field);
+  field.setValue(10);
+  field.setValue(15);
+  assert.equal(field.state.value.rawValue, 15);
+
+  wrapper.unmount();
+  field.setValue(20);
+  assert.equal(
+    field.state.value.rawValue,
+    15,
+    "destroyed controller clears listeners on unmount",
+  );
+  assert.equal(field.undo(), false, "destroyed controller clears undo history");
+});

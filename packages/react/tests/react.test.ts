@@ -433,3 +433,22 @@ test("InputOTP options reset to their defaults when a prop goes back to undefine
   assert.equal(slot().disabled, false);
   assert.equal(group().getAttribute("aria-label"), null);
 });
+
+test("react: unmount destroys controller after microtask", async () => {
+  const { result, unmount } = renderHook(() => useNumberInput({}));
+
+  act(() => {
+    result.current.setValue(10);
+  });
+  assert.equal(result.current.value, 10);
+
+  unmount();
+  await Promise.resolve();
+
+  result.current.setValue(20);
+  assert.equal(
+    result.current.undo(),
+    false,
+    "destroyed controller clears undo history after unmount",
+  );
+});

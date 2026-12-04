@@ -1,4 +1,5 @@
 <script lang="ts">
+import { onDestroy } from "svelte";
 import { fieldAction } from "../actions/field.js";
 import {
   createMaskedInput,
@@ -14,7 +15,7 @@ type Props = {
 
 let { value = $bindable(), options = {}, onchange, ...rest }: Props = $props();
 
-const controlled = value !== undefined;
+const controlled = $derived(value !== undefined);
 
 const field = createMaskedInput(
   () =>
@@ -22,7 +23,9 @@ const field = createMaskedInput(
       ...(options as object),
       ...(controlled ? { value } : {}),
       onValueChange: (change) => {
-        value = change.value;
+        if (controlled && !onchange) {
+          value = change.value;
+        }
         onchange?.(change);
       },
     }) as MaskedInputOptions,
@@ -30,6 +33,10 @@ const field = createMaskedInput(
 
 $effect.pre(() => {
   field.sync();
+});
+
+onDestroy(() => {
+  field.destroy();
 });
 
 // The getter reads controller state imperatively; subscribing to the store

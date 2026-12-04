@@ -18,6 +18,7 @@ export type OtpOptions = {
   readonly invalid?: boolean;
   readonly disabled?: boolean;
   readonly required?: boolean;
+  readonly dir?: "ltr" | "rtl";
 };
 
 export type OtpSlotLabel = (index: number, length: number) => string;
@@ -36,6 +37,7 @@ export type ResolvedOtpOptions = {
   readonly invalid: boolean;
   readonly disabled: boolean;
   readonly required: boolean;
+  readonly dir?: "ltr" | "rtl";
 };
 
 export class OtpOptionsError extends Error {
@@ -83,6 +85,7 @@ function resolve(options: OtpOptions): ResolvedOtpOptions {
     invalid: options.invalid ?? false,
     disabled: options.disabled ?? false,
     required: options.required ?? false,
+    ...(options.dir === undefined ? {} : { dir: options.dir }),
   });
 }
 

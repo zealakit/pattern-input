@@ -12,9 +12,11 @@ export function createFieldStore<
   controller: FieldController<TState, TEvent, TValue, TOptions>,
   getOptions: () => Parameters<typeof controller.setOptions>[0],
 ) {
-  const store = writable(controller.getState());
-  controller.subscribe(() => {
+  const store = writable(controller.getState(), () => {
     store.set(controller.getState());
+    return controller.subscribe(() => {
+      store.set(controller.getState());
+    });
   });
 
   return {
@@ -24,6 +26,9 @@ export function createFieldStore<
     },
     attach(node: HTMLInputElement): () => void {
       return attachInput(node, controller);
+    },
+    destroy(): void {
+      controller.destroy();
     },
   };
 }

@@ -50,6 +50,19 @@ export function useFieldController<
     controller.setOptions(options);
   });
 
+  const mountedRef = useRef(false);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      queueMicrotask(() => {
+        if (!mountedRef.current) {
+          controller.destroy();
+        }
+      });
+    };
+  }, [controller]);
+
   const state = useSyncExternalStore(
     controller.subscribe,
     controller.getState,

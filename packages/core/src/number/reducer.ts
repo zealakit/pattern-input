@@ -105,6 +105,9 @@ function applyInsert(
   text: string,
   resolved: ResolvedNumberOptions,
 ): NumberState {
+  if (text.length > MAX_INPUT_CHARS) {
+    return state;
+  }
   const normalized = normalizeTyped(text, resolved);
   if (normalized === "") {
     return state;
@@ -117,7 +120,10 @@ function applyInsert(
   const start = clampOffset(range.start, state.rawText.length);
   const end = clampOffset(range.end, state.rawText.length);
   const candidate = `${state.rawText.slice(0, start)}${normalized}${state.rawText.slice(end)}`;
-  if (!acceptRawText(candidate, resolved)) {
+  if (
+    candidate.length > MAX_INPUT_CHARS ||
+    !acceptRawText(candidate, resolved)
+  ) {
     return state;
   }
   return buildNumberState(

@@ -26,6 +26,7 @@ export function formatMasked(
   resolved: ResolvedMaskedOptions,
   options: MaskedFormatOptions = {},
 ): FormattedMask {
+  const chars = [...raw];
   const units: EditableUnit[] = [];
   let text = "";
   let cursor = 0;
@@ -37,19 +38,19 @@ export function formatMasked(
         text += token.char;
         continue;
       }
-      if (raw === "") {
+      if (chars.length === 0) {
         break;
       }
-      if (cursor < raw.length || trailing) {
+      if (cursor < chars.length || trailing) {
         text += token.char;
         continue;
       }
       break;
     }
 
-    if (cursor < raw.length) {
+    if (cursor < chars.length) {
       const start = text.length;
-      text += raw[cursor];
+      text += chars[cursor];
       units.push({ start, end: text.length });
       cursor += 1;
       continue;
