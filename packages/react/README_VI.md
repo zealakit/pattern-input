@@ -15,7 +15,7 @@ Hooks và các component mỏng cho trường nhập số, mask và OTP trong Re
 pnpm add @zealakit/pattern-input @zealakit/pattern-input-react @zealakit/ui-engine
 ```
 
-`@zealakit/pattern-input` và `@zealakit/ui-engine` (`^1.0.0-beta.1`) là peer dependency bắt buộc.
+`@zealakit/pattern-input` và `@zealakit/ui-engine` (`^1.0.0-beta.2`) là peer dependency bắt buộc.
 
 ## Number input
 

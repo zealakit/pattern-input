@@ -15,7 +15,7 @@ Gắn hành vi nhập số, nhập theo mẫu (mask) và mã OTP vào các thẻ
 pnpm add @zealakit/pattern-input @zealakit/pattern-input-vanilla @zealakit/ui-engine
 ```
 
-`@zealakit/pattern-input` và `@zealakit/ui-engine` (`^1.0.0-beta.1`) là peer dependency bắt buộc.
+`@zealakit/pattern-input` và `@zealakit/ui-engine` (`^1.0.0-beta.2`) là peer dependency bắt buộc.
 
 ## Number input
 

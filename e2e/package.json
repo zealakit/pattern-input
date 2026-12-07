@@ -1,6 +1,6 @@
 {
   "name": "@zealakit/pattern-input-e2e",
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0-beta.4",
   "private": true,
   "description": "Private Playwright workspace for real-browser checks of the pattern-input adapters.",
   "type": "module",

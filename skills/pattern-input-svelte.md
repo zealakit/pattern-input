@@ -2,7 +2,7 @@
 
 Use this skill when integrating `@zealakit/pattern-input-svelte` into a Svelte 5 app.
 
-- Install: `npm i @zealakit/pattern-input @zealakit/pattern-input-svelte @zealakit/ui-engine` (`@zealakit/pattern-input` and `@zealakit/ui-engine` `^1.0.0-beta.1` peers)
+- Install: `npm i @zealakit/pattern-input @zealakit/pattern-input-svelte @zealakit/ui-engine` (`@zealakit/pattern-input` and `@zealakit/ui-engine` `^1.0.0-beta.2` peers)
 - You own the element and the styling; the package ships no CSS, no classes and no validation
   engine.
 

@@ -15,7 +15,7 @@
 pnpm add @zealakit/pattern-input @zealakit/pattern-input-vanilla @zealakit/ui-engine
 ```
 
-`@zealakit/pattern-input` 与 `@zealakit/ui-engine`（`^1.0.0-beta.1`）为必需的对等依赖（peer dependency）。
+`@zealakit/pattern-input` 与 `@zealakit/ui-engine`（`^1.0.0-beta.2`）为必需的对等依赖（peer dependency）。
 
 ## Number input
 

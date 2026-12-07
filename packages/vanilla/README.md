@@ -15,7 +15,7 @@ Attach number, masked, and one-time-code behavior to host-owned inputs in Vanill
 pnpm add @zealakit/pattern-input @zealakit/pattern-input-vanilla @zealakit/ui-engine
 ```
 
-`@zealakit/pattern-input` and `@zealakit/ui-engine` (`^1.0.0-beta.1`) are required peer dependencies.
+`@zealakit/pattern-input` and `@zealakit/ui-engine` (`^1.0.0-beta.2`) are required peer dependencies.
 
 ## Number input
 
