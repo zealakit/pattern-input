@@ -1,6 +1,6 @@
 {
   "name": "@zealakit/pattern-input-svelte",
-  "version": "1.0.0-beta.3",
+  "version": "1.0.0-beta.4",
   "description": "Headless, framework-agnostic behavioral primitives for specialized input fields for Svelte.",
   "keywords": [
     "number-input",
@@ -49,15 +49,15 @@
   "peerDependencies": {
     "svelte": "^5.0.0",
     "@zealakit/pattern-input": "workspace:^",
-    "@zealakit/ui-engine": "^1.0.0-beta.1"
+    "@zealakit/ui-engine": "^1.0.0-beta.2"
   },
   "devDependencies": {
-    "@sveltejs/package": "^3.0.2",
+    "@sveltejs/package": "^3.0.3",
     "happy-dom": "^21.0.4",
-    "svelte": "^5.57.3",
-    "svelte-check": "^4.7.8",
+    "svelte": "^5.60.2",
+    "svelte-check": "^4.7.9",
     "@zealakit/pattern-input": "workspace:^",
-    "@zealakit/ui-engine": "^1.0.0-beta.1"
+    "@zealakit/ui-engine": "^1.0.0-beta.2"
   },
   "scripts": {
     "build": "rm -rf dist && svelte-package -i src -o dist",

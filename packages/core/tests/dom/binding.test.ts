@@ -662,3 +662,78 @@ test("detach removes composition listeners", () => {
   element.dispatchEvent(compositionEvent("compositionstart", ""));
   assert.equal(controller.getState().composing, null);
 });
+
+test("dom: autofill input without beforeinput replaces formatted MaskedInput and NumberInput values", () => {
+  const maskedEl = input();
+  const maskedController = createMaskedController({ mask: "(999) 999-9999" });
+  const detachMasked = attachInput(maskedEl, maskedController);
+
+  try {
+    maskedEl.value = "(415) 555-0199";
+    maskedEl.dispatchEvent(new Event("input", { bubbles: true }));
+    assert.equal(maskedController.value, "4155550199");
+    assert.equal(maskedEl.value, "(415) 555-0199");
+
+    maskedEl.value = "(650) 253-0000";
+    maskedEl.dispatchEvent(new Event("input", { bubbles: true }));
+    assert.equal(maskedController.value, "6502530000");
+    assert.equal(maskedEl.value, "(650) 253-0000");
+
+    maskedEl.value = "(650) 253-000";
+    maskedEl.dispatchEvent(new Event("input", { bubbles: true }));
+    assert.equal(maskedController.value, "650253000");
+    assert.equal(maskedEl.value, "(650) 253-000");
+  } finally {
+    detachMasked();
+  }
+
+  const numberEl = input();
+  const numberController = createNumberController({
+    defaultValue: 1234.56,
+    minimumFractionDigits: 2,
+  });
+  const detachNumber = attachInput(numberEl, numberController);
+
+  try {
+    assert.equal(numberEl.value, "1,234.56");
+    numberEl.value = "9,876.54";
+    numberEl.dispatchEvent(new Event("input", { bubbles: true }));
+    assert.equal(numberController.value, 9876.54);
+    assert.equal(numberEl.value, "9,876.54");
+  } finally {
+    detachNumber();
+  }
+});
+
+test("dom: InputOTP dir='rtl' inverts ArrowLeft and ArrowRight navigation", () => {
+  const group = document.createElement("div");
+  group.setAttribute("dir", "rtl");
+  const slots = [0, 1, 2].map(() => {
+    const slot = document.createElement("input");
+    group.append(slot);
+    return slot;
+  });
+  document.body.append(group);
+
+  const controller = createOtpController({ length: 3, defaultValue: "12" });
+  const registry = createOtpSlotRegistry();
+  slots.forEach((slot, index) => registry.refFor(index)(slot));
+  const detach = attachOtpGroup(group, controller, registry);
+
+  try {
+    slots[0].focus();
+    assert.equal(controller.getState().activeIndex, 0);
+    slots[0].dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }),
+    );
+    assert.equal(controller.getState().activeIndex, 1);
+
+    slots[1].dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
+    );
+    assert.equal(controller.getState().activeIndex, 0);
+  } finally {
+    detach();
+    group.remove();
+  }
+});

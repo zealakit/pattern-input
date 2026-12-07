@@ -7,6 +7,7 @@ import {
   getOtpSlotProps,
   type OtpEvent,
   type OtpOptions,
+  otpKeyToEvent,
   otpReducer,
   resolveOtpOptions,
 } from "../../dist/index.js";
@@ -226,4 +227,34 @@ test("otp: getSlotProps rejects an out-of-range slot index", () => {
   assert.throws(() => getOtpSlotProps(state, resolved, 4));
   assert.throws(() => getOtpSlotProps(state, resolved, -1));
   assert.throws(() => getOtpSlotProps(state, resolved, 1.5));
+});
+
+test("otp: keymap inverts ArrowLeft and ArrowRight when dir is rtl", () => {
+  const options = { length: 4, dir: "rtl" as const };
+  const resolved = resolveOtpOptions(options);
+  const state = createOtpState(options);
+
+  const baseKey = {
+    shiftKey: false,
+    altKey: false,
+    ctrlKey: false,
+    metaKey: false,
+    isComposing: false,
+  };
+  assert.deepEqual(
+    otpKeyToEvent({ ...baseKey, key: "ArrowLeft" }, state, resolved),
+    {
+      type: "move",
+      to: "next",
+      extend: false,
+    },
+  );
+  assert.deepEqual(
+    otpKeyToEvent({ ...baseKey, key: "ArrowRight" }, state, resolved),
+    {
+      type: "move",
+      to: "prev",
+      extend: false,
+    },
+  );
 });

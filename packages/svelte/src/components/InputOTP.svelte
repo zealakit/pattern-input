@@ -1,5 +1,5 @@
 <script lang="ts">
-import type { Snippet } from "svelte";
+import { onDestroy, type Snippet } from "svelte";
 import { otpGroupAction } from "../actions/field.js";
 import { createOtpInput, type OtpInputOptions } from "../fields/otp-input.js";
 import { setOtpContext } from "./otp-context.js";
@@ -50,7 +50,7 @@ let {
   ...rest
 }: Props = $props();
 
-const controlled = value !== undefined;
+const controlled = $derived(value !== undefined);
 
 const field = createOtpInput(
   () =>
@@ -71,7 +71,9 @@ const field = createOtpInput(
       disabled,
       required,
       onValueChange: (change) => {
-        value = change.value;
+        if (controlled && !onchange) {
+          value = change.value;
+        }
         onchange?.(change);
       },
     }) as OtpInputOptions,
@@ -79,6 +81,10 @@ const field = createOtpInput(
 
 $effect.pre(() => {
   field.sync();
+});
+
+onDestroy(() => {
+  field.destroy();
 });
 
 setOtpContext(field);

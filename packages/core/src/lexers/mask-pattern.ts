@@ -131,7 +131,12 @@ function compileAlternative(
   let index = 0;
 
   while (index < pattern.length) {
-    const char = pattern[index];
+    const codePoint = pattern.codePointAt(index);
+    const char =
+      codePoint !== undefined && codePoint > 0xffff
+        ? String.fromCodePoint(codePoint)
+        : pattern[index];
+    const step = char.length;
 
     if (char === "\\") {
       const escaped = pattern[index + 1];
@@ -203,7 +208,7 @@ function compileAlternative(
         optional,
       });
       slotsUsed += 1;
-      index += 1;
+      index += step;
       continue;
     }
 
@@ -215,12 +220,12 @@ function compileAlternative(
         optional,
       });
       slotsUsed += 1;
-      index += 1;
+      index += step;
       continue;
     }
 
     compiled.push({ kind: "literal", char });
-    index += 1;
+    index += step;
   }
 
   if (optional) {

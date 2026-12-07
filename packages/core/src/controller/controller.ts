@@ -333,6 +333,9 @@ export function createFieldController<
   }
 
   function setValue(value: TValue): void {
+    if (destroyed) {
+      return;
+    }
     const next = binding.create(resolved, value);
     const changed = changedFrom(approved, next);
     if (controlled) {

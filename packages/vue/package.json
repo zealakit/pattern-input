@@ -1,6 +1,6 @@
 {
   "name": "@zealakit/pattern-input-vue",
-  "version": "1.0.0-beta.3",
+  "version": "1.0.0-beta.4",
   "description": "Headless, framework-agnostic behavioral primitives for specialized input fields for Vue.",
   "keywords": [
     "number-input",
@@ -46,14 +46,14 @@
   "peerDependencies": {
     "vue": "^3.5.0",
     "@zealakit/pattern-input": "workspace:^",
-    "@zealakit/ui-engine": "^1.0.0-beta.1"
+    "@zealakit/ui-engine": "^1.0.0-beta.2"
   },
   "devDependencies": {
     "@vue/test-utils": "^2.6.0",
     "happy-dom": "^21.0.4",
-    "vue": "^3.5.45",
+    "vue": "^3.5.47",
     "@zealakit/pattern-input": "workspace:^",
-    "@zealakit/ui-engine": "^1.0.0-beta.1"
+    "@zealakit/ui-engine": "^1.0.0-beta.2"
   },
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.json",

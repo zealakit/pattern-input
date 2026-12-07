@@ -240,3 +240,42 @@ test("masked: an oversized paste is bounded and still fills the mask", () => {
   assert.equal(field.state.rawValue, "12345");
   assert.equal(field.state.formattedValue, "123-45");
 });
+
+test("masked: oversized insert and composeEnd are bounded by MAX_INPUT_CHARS", () => {
+  const field = masked({ mask: "999" });
+  field.send({ type: "insert", text: `${"-".repeat(100_000)}` });
+  assert.equal(field.state.rawValue, "");
+
+  field.send({ type: "composeStart" });
+  field.send({ type: "composeEnd", text: `${"-".repeat(100_000)}12` });
+  assert.equal(field.state.rawValue, "");
+});
+
+test("masked: surrogate-pair custom token and German sharp-s upper transform align by code point", () => {
+  const emojiField = masked({
+    mask: "😀-😀",
+    tokens: { "😀": { test: /^\p{Emoji_Presentation}$/u } },
+  });
+  emojiField.type("🎉");
+  emojiField.type("🚀");
+  assert.equal(emojiField.state.rawValue, "🎉🚀");
+  assert.equal(emojiField.state.formattedValue, "🎉-🚀");
+
+  const germanField = masked({
+    mask: "AA9",
+    tokens: { A: { test: /^[a-zß]$/i, transform: "upper" } },
+  });
+  germanField.type("ß");
+  germanField.type("5");
+  assert.equal(germanField.state.rawValue, "SS5");
+  assert.equal(germanField.state.formattedValue, "SS5");
+});
+
+test("masked: all-literal mask handles formatting and editing without crashing", () => {
+  const field = masked({ mask: "---", showLiterals: "always" });
+  assert.equal(field.state.formattedValue, "---");
+  assert.equal(field.state.status, "empty");
+  field.type("1");
+  assert.equal(field.state.rawValue, "");
+  assert.equal(field.state.formattedValue, "---");
+});

@@ -56,4 +56,5 @@ export type KeyInput = {
   readonly ctrlKey: boolean;
   readonly metaKey: boolean;
   readonly isComposing: boolean;
+  readonly dir?: "ltr" | "rtl";
 };

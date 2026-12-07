@@ -58,7 +58,7 @@ pnpm add @zealakit/pattern-input @zealakit/ui-engine
 
 ## Status
 
-Đây là `1.0.0-beta.1`. Cả ba field (number, masked, OTP) hoạt động trong mọi adapter, cùng contract prop-getter và bộ vector conformance. Package không ship style, không có validation engine và không bọc input text thường.
+Đây là `1.0.0-beta.4`. Cả ba field (number, masked, OTP) hoạt động trong mọi adapter, cùng contract prop-getter và bộ vector conformance. Package không ship style, không có validation engine và không bọc input text thường.
 
 ## Behavior
 

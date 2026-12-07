@@ -5,6 +5,7 @@ import {
   formatNumber,
   type NumberEvent,
   type NumberOptions,
+  NumberOptionsError,
   numberReducer,
   resolveNumberOptions,
 } from "../../dist/index.js";
@@ -201,4 +202,27 @@ test("number: an oversized paste is refused without scanning it", () => {
 
   f.send({ type: "paste", text: "12" });
   assert.equal(f.state.rawText, "12", "normal pastes still work");
+});
+
+test("number: oversized insert and composeEnd enforce MAX_INPUT_CHARS", () => {
+  const f = field({});
+  f.send({ type: "insert", text: "9".repeat(100_000) });
+  assert.equal(f.state.rawText, "");
+
+  f.send({ type: "composeStart" });
+  f.send({ type: "composeEnd", text: "9".repeat(100_000) });
+  assert.equal(f.state.rawText, "");
+});
+
+test("number: fractionDigits above 100 throws NumberOptionsError", () => {
+  assert.throws(
+    () => resolveNumberOptions({ minimumFractionDigits: 1_000_000 }),
+    (error: unknown) =>
+      error instanceof NumberOptionsError && error.reason === "fraction",
+  );
+  assert.throws(
+    () => resolveNumberOptions({ maximumFractionDigits: 101 }),
+    (error: unknown) =>
+      error instanceof NumberOptionsError && error.reason === "fraction",
+  );
 });

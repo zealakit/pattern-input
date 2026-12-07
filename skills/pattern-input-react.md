@@ -2,7 +2,7 @@
 
 Use this skill when integrating `@zealakit/pattern-input-react` into a React 18 or 19 app.
 
-- Install: `npm i @zealakit/pattern-input-react` and `npm i @zealakit/ui-engine` (`^1.0.0-beta.1` peer)
+- Install: `npm i @zealakit/pattern-input @zealakit/pattern-input-react @zealakit/ui-engine` (`@zealakit/pattern-input` and `@zealakit/ui-engine` `^1.0.0-beta.2` peers)
 - You own the element and the styling; the package ships no CSS, no classes and no validation
   engine. Spread the prop getters onto your own elements, or use `<NumberInput>` / `<MaskedInput>`
   with direct `<input>` HTML attributes (`id`, `className`, `placeholder`, `data-*`, `aria-*`) or

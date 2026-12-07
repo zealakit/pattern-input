@@ -58,7 +58,7 @@ pnpm add @zealakit/pattern-input @zealakit/ui-engine
 
 ## Status
 
-当前为 `1.0.0-beta.1`。三类字段（number、masked、OTP）在所有适配器中均可使用，共享同一套 prop-getter 契约与一致性向量。包不提供样式、不内置校验引擎，也不包装普通文本输入框。
+当前为 `1.0.0-beta.4`。三类字段（number、masked、OTP）在所有适配器中均可使用，共享同一套 prop-getter 契约与一致性向量。包不提供样式、不内置校验引擎，也不包装普通文本输入框。
 
 ## Behavior
 

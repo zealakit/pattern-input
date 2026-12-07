@@ -1,4 +1,5 @@
 <script lang="ts">
+import { onDestroy } from "svelte";
 import { fieldAction } from "../actions/field.js";
 import {
   createNumberInput,
@@ -14,7 +15,7 @@ type Props = {
 
 let { value = $bindable(), options = {}, onchange, ...rest }: Props = $props();
 
-const controlled = value !== undefined;
+const controlled = $derived(value !== undefined);
 
 const field = createNumberInput(
   () =>
@@ -22,7 +23,9 @@ const field = createNumberInput(
       ...(options as object),
       ...(controlled ? { value } : {}),
       onValueChange: (change) => {
-        value = change.value;
+        if (controlled && !onchange) {
+          value = change.value;
+        }
         onchange?.(change);
       },
     }) as NumberInputOptions,
@@ -30,6 +33,10 @@ const field = createNumberInput(
 
 $effect.pre(() => {
   field.sync();
+});
+
+onDestroy(() => {
+  field.destroy();
 });
 
 // The getter reads controller state imperatively; subscribing to the store
