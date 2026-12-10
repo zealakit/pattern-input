@@ -23,7 +23,7 @@ when adding support for another source tree; keep hard rules here.
 
 | Area | Path | Package |
 | --- | --- | --- |
-| Internal framework-agnostic kernel (`.`, `./dom`) | `packages/core/` | `@zealakit/pattern-input` |
+| Framework-agnostic kernel (`.`, `./attach`) | `packages/core/` | `@zealakit/pattern-input` (public, `private: false`) |
 | Imperative DOM adapter | `packages/vanilla/` | `@zealakit/pattern-input-vanilla` |
 | React adapter | `packages/react/` | `@zealakit/pattern-input-react` |
 | Vue adapter | `packages/vue/` | `@zealakit/pattern-input-vue` |
@@ -51,11 +51,11 @@ pnpm format       # oxfmt
 pnpm format:check # oxfmt --check
 pnpm check        # build + typecheck + test + lint + format check
 pnpm clean        # remove package/example build output and local tarballs
-pnpm pack:packages # pack the four adapter tarballs, core bundled in, into artifacts/ (no publish)
+pnpm pack:packages # pack all five package tarballs into artifacts/ (no publish)
 pnpm size         # esbuild gzip budget per adapter × field
 pnpm release:check # full checks + package gates + size (no publish)
-pnpm npm:publish:check # build + test all five, pack/bundle/inspect the four adapters (no publish)
-pnpm npm:publish:all   # same preflight, then publish the four adapters (core is never published)
+pnpm npm:publish:check # build + test all five, pack/inspect all five packages (no publish)
+pnpm npm:publish:all   # same preflight, then publish all five packages
 pnpm readme:check # README structure: EN/VI/CN parity, absolute links, H1 = package name
 pnpm e2e          # Playwright: builds fixtures, runs every example on all projects
 
@@ -73,8 +73,8 @@ pnpm monitor      # dependency dashboard at http://127.0.0.1:4177
 - **Dependency direction:** adapters → core. Core never imports React, Vue, Svelte, or any
   adapter. No adapter imports another adapter. No circular dependencies.
 - **Core has two entry points:** `.` is pure — no DOM globals, no framework runtime, no CSS.
-  `./dom` holds the one shared DOM binding (`beforeinput`, IME, clipboard, selection, focus).
-  Only adapters import `./dom`. `tsconfig.pure.json` typechecks `src/` without
+  `./attach` holds the one shared DOM binding (`beforeinput`, IME, clipboard, selection, focus).
+  Only adapters import `./attach`. `tsconfig.pure.json` typechecks `src/` without
   `src/dom/` and with `lib: ["ES2022"]`, so any DOM use in the pure entry fails `pnpm typecheck`.
 - **Value model:** every field exposes `rawValue` (machine-readable) and `formattedValue`
   (exactly what the user sees); they are never conflated. Status is
@@ -84,15 +84,9 @@ pnpm monitor      # dependency dashboard at http://127.0.0.1:4177
   is a sticky position relative to the raw value, never stored as a formatted-string index.
 - **IME:** composition commits once at `compositionend`; no formatting, rejection, or state commit
   happens between `compositionstart` and `compositionend`.
-- **DOM writing:** the `./dom` binding is the only writer of `el.value` and selection. Framework
+- **DOM writing:** the `./attach` binding is the only writer of `el.value` and selection. Framework
   adapters never bind `value` reactively, which is what keeps re-renders from moving the caret.
-- **Public packaging:** only the four adapters are published to npm. Core is `"private": true`
-  and never published: `scripts/bundle-core.mjs` copies the built core into each adapter tarball
-  (`dist/vendor/core/`, both entries), rewrites `@zealakit/pattern-input` and
-  `@zealakit/pattern-input/dom` imports to relative paths, and replaces the core dependency
-  with core's own runtime dependencies. Page-global core state must go through a
-  `globalThis` + `Symbol.for` key, never a bare module-level variable, so adapters bundling
-  separate copies still share it. Never document core as an install or configuration entry point.
+- **Public packaging:** `@zealakit/pattern-input` and the four adapters are published to npm (`"private": false`). Adapters declare `@zealakit/pattern-input` as a peer dependency rather than bundling it. Page-global core state must go through a `globalThis` + `Symbol.for` key, never a bare module-level variable, so multiple copies still share it.
 - **No styles, no validation engine:** no CSS, class names, themes, or design tokens; no bundled
   schema validator (consumer callbacks only). Never wrap or replace a plain-text `<input>`.
 - **Lint suppressions:** use `// oxlint-disable-next-line <rule> -- reason` (or a block
