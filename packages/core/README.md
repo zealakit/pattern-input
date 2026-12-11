@@ -1,30 +1,32 @@
 # @zealakit/pattern-input
 
-[English](https://github.com/zealakit/pattern-input/blob/main/packages/core/README.md) | [Tiếng Việt](https://github.com/zealakit/pattern-input/blob/main/packages/core/README_VI.md) | [中文](https://github.com/zealakit/pattern-input/blob/main/packages/core/README_CN.md)
-
 ![Zealakit Pattern Input cover](https://github.com/zealakit/pattern-input/blob/main/assets/images/pattern-input-cover.jpg?raw=true)
 
-Framework-independent headless kernel for Pattern Input. It exposes two public entries — the pure `.` surface and the DOM attach helpers at `./attach`.
+Framework-independent headless kernel for Pattern Input. Published to npm as `@zealakit/pattern-input` for direct headless usage (`.` pure entry and `./attach` DOM binding) or as a peer dependency of the framework adapters.
 
 > **Note**
-> This package ships no CSS, no classes, and no validation engine. Use `@zealakit/pattern-input` directly for headless state machines, or pair it with a framework adapter.
+> Pattern Input is a focused, headless set of primitives for number, masked, and one-time-code fields. It ships no CSS and renders no styled markup, so you keep full control of the visuals. Date pickers, currency conversion, phone-number metadata, and a validation engine are not implemented.
+>
+> Pattern Input is not a replacement for a full UI library or design system. Use it when you need accessible input-field behavior without adopting a large kit, or when your current library's fields are hard to restyle.
 
 ## Install
 
 ```bash
-# Headless core only
 pnpm add @zealakit/pattern-input @zealakit/ui-engine
-
-# Or with a framework adapter (example: React)
-pnpm add @zealakit/pattern-input @zealakit/pattern-input-react @zealakit/ui-engine
 ```
 
-`@zealakit/ui-engine` (`^1.0.0-beta.2`) is a required peer dependency.
+## Documentation
 
-## Status
-
-- Entries: `.` (pure reducers, parsers, prop getters, controller) and `./attach` (DOM attach helpers) — implemented and covered by the core test suite.
-- Checks: `tsconfig.pure.json` proves the pure entry stays DOM-free.
+- **Full Overview:**
+  - [English](https://github.com/zealakit/pattern-input/blob/main/docs/packages/core/overview.en-US.md)
+  - [Tiếng Việt](https://github.com/zealakit/pattern-input/blob/main/docs/packages/core/overview.vi-VN.md)
+  - [中文](https://github.com/zealakit/pattern-input/blob/main/docs/packages/core/overview.zh-CN.md)
+  - [Русский](https://github.com/zealakit/pattern-input/blob/main/docs/packages/core/overview.ru-RU.md)
+  - [Español](https://github.com/zealakit/pattern-input/blob/main/docs/packages/core/overview.es-ES.md)
+  - [日本語](https://github.com/zealakit/pattern-input/blob/main/docs/packages/core/overview.ja-JP.md)
+  - [ລາວ](https://github.com/zealakit/pattern-input/blob/main/docs/packages/core/overview.lo-LA.md)
+  - [Français](https://github.com/zealakit/pattern-input/blob/main/docs/packages/core/overview.fr-FR.md)
+  - [Deutsch](https://github.com/zealakit/pattern-input/blob/main/docs/packages/core/overview.de-DE.md)
 
 ## License
 

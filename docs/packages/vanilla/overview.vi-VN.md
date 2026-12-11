@@ -1,10 +1,10 @@
-# @zealakit/pattern-input-react
+# @zealakit/pattern-input-vanilla
 
-[English](https://github.com/zealakit/pattern-input/blob/main/packages/react/README.md) | [Tiếng Việt](https://github.com/zealakit/pattern-input/blob/main/packages/react/README_VI.md) | [中文](https://github.com/zealakit/pattern-input/blob/main/packages/react/README_CN.md)
+[English](https://github.com/zealakit/pattern-input/blob/main/docs/packages/vanilla/overview.en-US.md) | [Tiếng Việt](https://github.com/zealakit/pattern-input/blob/main/docs/packages/vanilla/overview.vi-VN.md) | [中文](https://github.com/zealakit/pattern-input/blob/main/docs/packages/vanilla/overview.zh-CN.md) | [Русский](https://github.com/zealakit/pattern-input/blob/main/docs/packages/vanilla/overview.ru-RU.md) | [Español](https://github.com/zealakit/pattern-input/blob/main/docs/packages/vanilla/overview.es-ES.md) | [日本語](https://github.com/zealakit/pattern-input/blob/main/docs/packages/vanilla/overview.ja-JP.md) | [ລາວ](https://github.com/zealakit/pattern-input/blob/main/docs/packages/vanilla/overview.lo-LA.md) | [Français](https://github.com/zealakit/pattern-input/blob/main/docs/packages/vanilla/overview.fr-FR.md) | [Deutsch](https://github.com/zealakit/pattern-input/blob/main/docs/packages/vanilla/overview.de-DE.md)
 
 ![Zealakit Pattern Input cover](https://github.com/zealakit/pattern-input/blob/main/assets/images/pattern-input-cover.jpg?raw=true)
 
-Hooks và các component mỏng cho trường nhập số, mask và OTP trong React 18 và 19.
+Gắn hành vi nhập số, nhập theo mẫu (mask) và mã OTP vào các thẻ `<input>` do bạn tự render bằng Vanilla JS / TS.
 
 > **Note**
 > Package này không ship CSS, không class và không có validation engine. Nó gắn hành vi vào các element do bạn sở hữu; bạn giữ toàn quyền kiểm soát style và luật kiểm tra.
@@ -12,7 +12,7 @@ Hooks và các component mỏng cho trường nhập số, mask và OTP trong Re
 ## Install
 
 ```bash
-pnpm add @zealakit/pattern-input @zealakit/pattern-input-react @zealakit/ui-engine
+pnpm add @zealakit/pattern-input @zealakit/pattern-input-vanilla @zealakit/ui-engine
 ```
 
 `@zealakit/pattern-input` và `@zealakit/ui-engine` (`^1.0.0-beta.2`) là peer dependency bắt buộc.
@@ -21,14 +21,14 @@ pnpm add @zealakit/pattern-input @zealakit/pattern-input-react @zealakit/ui-engi
 
 ### Quick start
 
-```tsx
-import { NumberInput, useNumberInput } from "@zealakit/pattern-input-react";
+```ts
+import { createNumberInput } from "@zealakit/pattern-input-vanilla";
 
-<NumberInput id="price" placeholder="1,234.56" maximumFractionDigits={2} min={0} />;
-
-// Or use the hook directly:
-const price = useNumberInput({ maximumFractionDigits: 2 });
-<input {...price.getInputProps({ id: "price" })} />;
+const price = createNumberInput(document.querySelector<HTMLInputElement>("#price")!, {
+  maximumFractionDigits: 2,
+  min: 0,
+  max: 100000,
+});
 ```
 
 ### NumberOptions
@@ -62,17 +62,12 @@ const price = useNumberInput({ maximumFractionDigits: 2 });
 
 ### Quick start
 
-```tsx
-import { MaskedInput, useMaskedInput } from "@zealakit/pattern-input-react";
+```ts
+import { createMaskedInput } from "@zealakit/pattern-input-vanilla";
 
-<MaskedInput id="tax" placeholder="123.456.789-00" mask="999.999.999-99" />;
-
-// Or use the hook directly:
-const card = useMaskedInput({
-  mask: ["9999 9999 9999 9999", "9999 999999 99999"],
-  selectMask: (raw) => (/^3[47]/.test(raw) ? 1 : 0),
+const tax = createMaskedInput(document.querySelector<HTMLInputElement>("#tax")!, {
+  mask: ["999.999.999-99", "99.999.999/9999-99"],
 });
-<input {...card.getInputProps({ id: "card" })} />;
 ```
 
 ### Mask pattern syntax
@@ -83,7 +78,7 @@ const card = useMaskedInput({
 | `a` | Một chữ cái ASCII `[A-Za-z]` | `"aaa-999"` |
 | `*` | Một ký tự chữ hoặc số `[A-Za-z0-9]` | `"****"` |
 | `\x` | Ký tự literal được escape (`\9`, `\a`, `\*`, `\[`, `\{`, `\\`) | `"\9-999"` |
-| `[...]` | Đoạn tùy chọn; bỏ trống vẫn đạt `status === "complete"` | `"(999) 999-9999[ x999]"` |
+| `[...]` | Đoạn tùy chọn; bỏ trống vẫn đạt `complete` | `"(999) 999-9999[ x999]"` |
 | `{n}`, `{n,m}`, `{n,}` | Lặp token đứng trước (`{n,}` tối đa 64 slot) | `"9{4}-9{2,4}"` |
 | Key tùy chỉnh | Một ký tự khai báo trong `tokens` với `{ test, transform? }` | `"AA-9999-HH"` |
 
@@ -141,22 +136,12 @@ const licenseOptions = {
 
 ### Quick start
 
-```tsx
-import { InputOTP } from "@zealakit/pattern-input-react";
+```ts
+import { createOtpInput } from "@zealakit/pattern-input-vanilla";
 
-<InputOTP maxLength={6} name="code" label="Verification code">
-  <InputOTP.Group>
-    <InputOTP.Slot index={0} />
-    <InputOTP.Slot index={1} />
-    <InputOTP.Slot index={2} />
-  </InputOTP.Group>
-  <InputOTP.Separator>-</InputOTP.Separator>
-  <InputOTP.Group>
-    <InputOTP.Slot index={3} />
-    <InputOTP.Slot index={4} />
-    <InputOTP.Slot index={5} />
-  </InputOTP.Group>
-</InputOTP>;
+const group = document.querySelector<HTMLElement>("#code")!;
+const otp = createOtpInput(group, { length: 6, name: "code" });
+// Call otp.refresh() after adding or removing slot elements; otp.destroy() on teardown.
 ```
 
 ### OtpOptions
@@ -189,11 +174,7 @@ Truyền `value` và `onValueChange` để dùng chế độ controlled. `onValu
 
 ## Contract and lifecycle
 
-Mỗi hook trả về `value`, `formattedValue`, `status`, `controlled`, `getInputProps(extra?)` (hoặc `getGroupProps()`, `getSlotProps(i)`, `getHiddenInputProps()`), `setValue`, `clear`, `focus`, `undo` và `redo`. `<MaskedInput>` và `<NumberInput>` nhận trực tiếp mọi thuộc tính HTML của `<input>` (vẫn giữ tương thích `inputProps`). Package export `CONTRACT_VERSION`, `GETTER_NAMES`, `INSTANCE_API`, `PatternInputError`, `MaskPatternError` cùng các type tiện ích (`MaskTokenDefinition`, `MaskSelector`, `NumberRounding`, `ChangeReason`, `OtpSlotLabel`).
-
-## Next.js App Router
-
-Đặt hooks và components bên trong file có `"use client"`. Khi import qua ranh giới Server Components, hãy import theo tên `InputOTPGroup`, `InputOTPSlot` và `InputOTPSeparator` thay vì cú pháp dấu chấm `InputOTP.Slot`.
+Mỗi instance cung cấp `value`, `formattedValue`, `status`, `getInputProps()` (hoặc `getGroupProps()`, `getSlotProps(i)`, `getHiddenInputProps()`), `setValue`, `clear`, `focus`, `undo`, `redo`, `setOptions`, `subscribe` và `destroy`. OTP có thêm `refresh()`. `CONTRACT_VERSION`, `GETTER_NAMES`, `INSTANCE_API`, `PatternInputError` và `MaskPatternError` đều được export từ package.
 
 ## Styling hooks
 
@@ -242,7 +223,7 @@ input[aria-invalid="true"] {
 
 ## Agent Skill
 
-Thêm skill tích hợp cho AI agent: [Pattern Input React](https://github.com/zealakit/pattern-input/blob/main/skills/pattern-input-react.md).
+Thêm skill tích hợp cho AI agent: [Pattern Input Vanilla](https://github.com/zealakit/pattern-input/blob/main/skills/pattern-input-vanilla.md).
 
 ## License
 

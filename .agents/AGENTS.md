@@ -30,7 +30,7 @@ when adding support for another source tree; keep hard rules here.
 | Svelte adapter | `packages/svelte/` | `@zealakit/pattern-input-svelte` |
 | Integration examples | `examples/{vanilla,react,vue,svelte,nextjs}/` | private |
 | Real-browser checks (Playwright) | `e2e/` | private |
-| Product documentation | root `README*.md` + `packages/*/README*.md` (EN, VI, CN) | — |
+| Product documentation | `README.md` (`README.md` symlink) + `docs/overview/overview.<locale>.md` + `docs/packages/<pkg>/overview.<locale>.md` (9 locales) + `packages/*/README.md` npm cards | — |
 | User-facing integration skills | `skills/pattern-input-*.md` | — |
 | Dependency monitor | `monitor/` | local dashboard |
 | Release packaging helper | `scripts/pack-packages.mjs` | — |
@@ -56,7 +56,7 @@ pnpm size         # esbuild gzip budget per adapter × field
 pnpm release:check # full checks + package gates + size (no publish)
 pnpm npm:publish:check # build + test all five, pack/inspect all five packages (no publish)
 pnpm npm:publish:all   # same preflight, then publish all five packages
-pnpm readme:check # README structure: EN/VI/CN parity, absolute links, H1 = package name
+pnpm readme:check # README & docs structure: 9-locale parity, symlink, npm cards, unwrapped paragraphs, absolute links
 pnpm e2e          # Playwright: builds fixtures, runs every example on all projects
 
 pnpm dev:vanilla
@@ -103,10 +103,12 @@ pnpm monitor      # dependency dashboard at http://127.0.0.1:4177
 - **Package surface:** do not export speculative or unimplemented APIs. No placeholder
   components, no fake implementations. Every package starts as `export {};` and grows only when a
   plan implements a primitive.
-- **Documentation:** there is intentionally no `docs/` folder and no separate docs app. Product
-  documentation lives only in the root README and package READMEs, in EN, VI, and CN, following
-  the [readme-system skill](skills/readme-system/SKILL.md). The prop-getter contract lives in the
-  READMEs and the [pattern-input skill](skills/pattern-input/SKILL.md).
+- **Documentation:** product documentation lives in `README.md` (with root `README.md` as a
+  relative symlink to it), `docs/overview/overview.<locale>.md`, and
+  `docs/packages/<pkg>/overview.<locale>.md` across all 9 locales, while `packages/*/README.md` are
+  concise real npm cards, following the [readme-system skill](skills/readme-system/SKILL.md). The
+  prop-getter contract lives in the package overviews and the
+  [pattern-input skill](skills/pattern-input/SKILL.md).
 - **Commits:** one commit per plan, message `feat(<scope>): <plan title>` (`chore` for plan 00 and
   13). No `Co-Authored-By` or other AI attribution trailer.
 

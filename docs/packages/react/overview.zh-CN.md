@@ -1,10 +1,10 @@
-# @zealakit/pattern-input-vue
+# @zealakit/pattern-input-react
 
-[English](https://github.com/zealakit/pattern-input/blob/main/packages/vue/README.md) | [Tiếng Việt](https://github.com/zealakit/pattern-input/blob/main/packages/vue/README_VI.md) | [中文](https://github.com/zealakit/pattern-input/blob/main/packages/vue/README_CN.md)
+[English](https://github.com/zealakit/pattern-input/blob/main/docs/packages/react/overview.en-US.md) | [Tiếng Việt](https://github.com/zealakit/pattern-input/blob/main/docs/packages/react/overview.vi-VN.md) | [中文](https://github.com/zealakit/pattern-input/blob/main/docs/packages/react/overview.zh-CN.md) | [Русский](https://github.com/zealakit/pattern-input/blob/main/docs/packages/react/overview.ru-RU.md) | [Español](https://github.com/zealakit/pattern-input/blob/main/docs/packages/react/overview.es-ES.md) | [日本語](https://github.com/zealakit/pattern-input/blob/main/docs/packages/react/overview.ja-JP.md) | [ລາວ](https://github.com/zealakit/pattern-input/blob/main/docs/packages/react/overview.lo-LA.md) | [Français](https://github.com/zealakit/pattern-input/blob/main/docs/packages/react/overview.fr-FR.md) | [Deutsch](https://github.com/zealakit/pattern-input/blob/main/docs/packages/react/overview.de-DE.md)
 
 ![Zealakit Pattern Input cover](https://github.com/zealakit/pattern-input/blob/main/assets/images/pattern-input-cover.jpg?raw=true)
 
-适用于 Vue 3.5+ 的数字、掩码与一次性验证码（OTP）组合式函数与组件。
+适用于 React 18 与 19 的数字、掩码与一次性验证码（OTP）Hooks 与轻量组件。
 
 > **Note**
 > 本包不提供 CSS、不提供类名，也不内置校验引擎。它只为你自己的元素附加行为；样式与规则完全由你掌控。
@@ -12,7 +12,7 @@
 ## Install
 
 ```bash
-pnpm add @zealakit/pattern-input @zealakit/pattern-input-vue @zealakit/ui-engine
+pnpm add @zealakit/pattern-input @zealakit/pattern-input-react @zealakit/ui-engine
 ```
 
 `@zealakit/pattern-input` 与 `@zealakit/ui-engine`（`^1.0.0-beta.2`）为必需的对等依赖（peer dependency）。
@@ -21,19 +21,14 @@ pnpm add @zealakit/pattern-input @zealakit/pattern-input-vue @zealakit/ui-engine
 
 ### Quick start
 
-```vue
-<script setup lang="ts">
-import { ref } from "vue";
-import { NumberInput, useNumberInput } from "@zealakit/pattern-input-vue";
+```tsx
+import { NumberInput, useNumberInput } from "@zealakit/pattern-input-react";
 
-const amount = ref<number | null>(null);
-const field = useNumberInput(() => ({ maximumFractionDigits: 2 }));
-</script>
+<NumberInput id="price" placeholder="1,234.56" maximumFractionDigits={2} min={0} />;
 
-<template>
-  <NumberInput v-model="amount" id="price" placeholder="1,234.56" :options="{ min: 0 }" />
-  <input v-bind="field.getInputProps({ id: 'price-hook' })" :ref="field.inputRef" />
-</template>
+// Or use the hook directly:
+const price = useNumberInput({ maximumFractionDigits: 2 });
+<input {...price.getInputProps({ id: "price" })} />;
 ```
 
 ### NumberOptions
@@ -45,7 +40,7 @@ const field = useNumberInput(() => ({ maximumFractionDigits: 2 }));
 | `groupSeparator` | `string` | 取自 `locale` | 分组分隔符；传 `""` 可关闭分组。 |
 | `minimumFractionDigits` | `number` | `0` | 提交时最少补齐的小数位数。 |
 | `maximumFractionDigits` | `number` | `20` | 输入允许的最大小数位数或提交时舍入的位数。 |
-| `rounding` | `"truncate" \| "round-half-up" \| "round-half-even"` | `"round-half-up"` | 提交时小数位数超出 `maximumFractionDigits` 所用的舍入模式。 |
+| `rounding` | `"truncate" \| "round-half-up" \| "round-half-even"` | `"round-half-up"` | 提交时当 `value` 小数位数超出 `maximumFractionDigits` 所用的舍入模式。 |
 | `min` | `number` | `—` | 允许的最小数值。 |
 | `max` | `number` | `—` | 允许的最大数值。 |
 | `step` | `number` | `1` | `ArrowUp` / `ArrowDown` 的步长。 |
@@ -67,22 +62,17 @@ const field = useNumberInput(() => ({ maximumFractionDigits: 2 }));
 
 ### Quick start
 
-```vue
-<script setup lang="ts">
-import { ref } from "vue";
-import { MaskedInput, useMaskedInput } from "@zealakit/pattern-input-vue";
+```tsx
+import { MaskedInput, useMaskedInput } from "@zealakit/pattern-input-react";
 
-const tax = ref("");
-const card = useMaskedInput(() => ({
+<MaskedInput id="tax" placeholder="123.456.789-00" mask="999.999.999-99" />;
+
+// Or use the hook directly:
+const card = useMaskedInput({
   mask: ["9999 9999 9999 9999", "9999 999999 99999"],
   selectMask: (raw) => (/^3[47]/.test(raw) ? 1 : 0),
-}));
-</script>
-
-<template>
-  <MaskedInput v-model="tax" id="tax" :options="{ mask: '999.999.999-99' }" />
-  <input v-bind="card.getInputProps({ id: 'card' })" :ref="card.inputRef" />
-</template>
+});
+<input {...card.getInputProps({ id: "card" })} />;
 ```
 
 ### Mask pattern syntax
@@ -151,29 +141,22 @@ const licenseOptions = {
 
 ### Quick start
 
-```vue
-<script setup lang="ts">
-import { ref } from "vue";
-import { InputOTP } from "@zealakit/pattern-input-vue";
+```tsx
+import { InputOTP } from "@zealakit/pattern-input-react";
 
-const code = ref("");
-</script>
-
-<template>
-  <InputOTP v-model="code" :max-length="6" name="code" label="Verification code">
-    <InputOTP.Group>
-      <InputOTP.Slot :index="0" />
-      <InputOTP.Slot :index="1" />
-      <InputOTP.Slot :index="2" />
-    </InputOTP.Group>
-    <InputOTP.Separator>-</InputOTP.Separator>
-    <InputOTP.Group>
-      <InputOTP.Slot :index="3" />
-      <InputOTP.Slot :index="4" />
-      <InputOTP.Slot :index="5" />
-    </InputOTP.Group>
-  </InputOTP>
-</template>
+<InputOTP maxLength={6} name="code" label="Verification code">
+  <InputOTP.Group>
+    <InputOTP.Slot index={0} />
+    <InputOTP.Slot index={1} />
+    <InputOTP.Slot index={2} />
+  </InputOTP.Group>
+  <InputOTP.Separator>-</InputOTP.Separator>
+  <InputOTP.Group>
+    <InputOTP.Slot index={3} />
+    <InputOTP.Slot index={4} />
+    <InputOTP.Slot index={5} />
+  </InputOTP.Group>
+</InputOTP>;
 ```
 
 ### OtpOptions
@@ -206,11 +189,11 @@ const code = ref("");
 
 ## Contract and lifecycle
 
-每个组合式函数返回响应式 `state`、`value()`、`formattedValue()`、`status()`、`inputRef`、`getInputProps(extra?)`（或 `getGroupProps()`、`getSlotProps(i)`、`getHiddenInputProps()`）、`setValue`、`clear`、`focus`、`undo` 与 `redo`。`<NumberInput>`、`<MaskedInput>` 与 `<InputOTP>` 支持 `v-model` 与直接透传 HTML 属性。包内导出 `CONTRACT_VERSION`、`GETTER_NAMES`、`INSTANCE_API`、`PatternInputError`、`MaskPatternError` 与工具类型。
+每个 Hook 返回 `value`、`formattedValue`、`status`、`controlled`、`getInputProps(extra?)`（或 `getGroupProps()`、`getSlotProps(i)`、`getHiddenInputProps()`）、`setValue`、`clear`、`focus`、`undo` 与 `redo`。`<MaskedInput>` 与 `<NumberInput>` 支持直接透传标准 `<input>` HTML 属性（同时兼容旧版 `inputProps`）。包内导出 `CONTRACT_VERSION`、`GETTER_NAMES`、`INSTANCE_API`、`PatternInputError`、`MaskPatternError` 以及工具类型（`MaskTokenDefinition`、`MaskSelector`、`NumberRounding`、`ChangeReason`、`OtpSlotLabel`）。
 
-## Nuxt
+## Next.js App Router
 
-所有导入均为 SSR 安全（模块顶层不访问浏览器全局对象）。使用 `<script setup>` 可正常编译模板中的点语法（`InputOTP.Slot`）。
+请在 `"use client"` 文件中使用 Hooks 和组件。跨 Server Components 边界导入时，请具名导入 `InputOTPGroup`、`InputOTPSlot` 与 `InputOTPSeparator`，不要使用 `InputOTP.Slot` 点语法。
 
 ## Styling hooks
 
@@ -259,7 +242,7 @@ input[aria-invalid="true"] {
 
 ## Agent Skill
 
-为 AI 编程助手添加对应集成 skill：[Pattern Input Vue](https://github.com/zealakit/pattern-input/blob/main/skills/pattern-input-vue.md)。
+为 AI 编程助手添加对应集成 skill：[Pattern Input React](https://github.com/zealakit/pattern-input/blob/main/skills/pattern-input-react.md)。
 
 ## License
 

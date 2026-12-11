@@ -1,10 +1,10 @@
-# @zealakit/pattern-input-vanilla
+# @zealakit/pattern-input-svelte
 
-[English](https://github.com/zealakit/pattern-input/blob/main/packages/vanilla/README.md) | [Tiếng Việt](https://github.com/zealakit/pattern-input/blob/main/packages/vanilla/README_VI.md) | [中文](https://github.com/zealakit/pattern-input/blob/main/packages/vanilla/README_CN.md)
+[English](https://github.com/zealakit/pattern-input/blob/main/docs/packages/svelte/overview.en-US.md) | [Tiếng Việt](https://github.com/zealakit/pattern-input/blob/main/docs/packages/svelte/overview.vi-VN.md) | [中文](https://github.com/zealakit/pattern-input/blob/main/docs/packages/svelte/overview.zh-CN.md) | [Русский](https://github.com/zealakit/pattern-input/blob/main/docs/packages/svelte/overview.ru-RU.md) | [Español](https://github.com/zealakit/pattern-input/blob/main/docs/packages/svelte/overview.es-ES.md) | [日本語](https://github.com/zealakit/pattern-input/blob/main/docs/packages/svelte/overview.ja-JP.md) | [ລາວ](https://github.com/zealakit/pattern-input/blob/main/docs/packages/svelte/overview.lo-LA.md) | [Français](https://github.com/zealakit/pattern-input/blob/main/docs/packages/svelte/overview.fr-FR.md) | [Deutsch](https://github.com/zealakit/pattern-input/blob/main/docs/packages/svelte/overview.de-DE.md)
 
 ![Zealakit Pattern Input cover](https://github.com/zealakit/pattern-input/blob/main/assets/images/pattern-input-cover.jpg?raw=true)
 
-Gắn hành vi nhập số, nhập theo mẫu (mask) và mã OTP vào các thẻ `<input>` do bạn tự render bằng Vanilla JS / TS.
+Factory store-shaped, Svelte actions và component cho trường nhập số, mask và OTP trong Svelte 5.
 
 > **Note**
 > Package này không ship CSS, không class và không có validation engine. Nó gắn hành vi vào các element do bạn sở hữu; bạn giữ toàn quyền kiểm soát style và luật kiểm tra.
@@ -12,7 +12,7 @@ Gắn hành vi nhập số, nhập theo mẫu (mask) và mã OTP vào các thẻ
 ## Install
 
 ```bash
-pnpm add @zealakit/pattern-input @zealakit/pattern-input-vanilla @zealakit/ui-engine
+pnpm add @zealakit/pattern-input @zealakit/pattern-input-svelte @zealakit/ui-engine
 ```
 
 `@zealakit/pattern-input` và `@zealakit/ui-engine` (`^1.0.0-beta.2`) là peer dependency bắt buộc.
@@ -21,14 +21,18 @@ pnpm add @zealakit/pattern-input @zealakit/pattern-input-vanilla @zealakit/ui-en
 
 ### Quick start
 
-```ts
-import { createNumberInput } from "@zealakit/pattern-input-vanilla";
+```svelte
+<script lang="ts">
+  import { NumberInput, createNumberInput, fieldAction } from "@zealakit/pattern-input-svelte";
 
-const price = createNumberInput(document.querySelector<HTMLInputElement>("#price")!, {
-  maximumFractionDigits: 2,
-  min: 0,
-  max: 100000,
-});
+  let amount = $state<number | null>(null);
+  const field = createNumberInput(() => ({ maximumFractionDigits: 2 }));
+  $effect.pre(() => { field.sync(); });
+  const props = $derived.by(() => { void $field; return field.getInputProps({ id: "price" }); });
+</script>
+
+<NumberInput bind:value={amount} id="price-comp" options={{ maximumFractionDigits: 2 }} />
+<input {...props} use:fieldAction={field} />
 ```
 
 ### NumberOptions
@@ -62,12 +66,21 @@ const price = createNumberInput(document.querySelector<HTMLInputElement>("#price
 
 ### Quick start
 
-```ts
-import { createMaskedInput } from "@zealakit/pattern-input-vanilla";
+```svelte
+<script lang="ts">
+  import { MaskedInput, createMaskedInput, fieldAction } from "@zealakit/pattern-input-svelte";
 
-const tax = createMaskedInput(document.querySelector<HTMLInputElement>("#tax")!, {
-  mask: ["999.999.999-99", "99.999.999/9999-99"],
-});
+  let tax = $state("");
+  const card = createMaskedInput(() => ({
+    mask: ["9999 9999 9999 9999", "9999 999999 99999"],
+    selectMask: (raw) => (/^3[47]/.test(raw) ? 1 : 0),
+  }));
+  $effect.pre(() => { card.sync(); });
+  const cardProps = $derived.by(() => { void $card; return card.getInputProps({ id: "card" }); });
+</script>
+
+<MaskedInput bind:value={tax} id="tax" options={{ mask: "999.999.999-99" }} />
+<input {...cardProps} use:fieldAction={card} />
 ```
 
 ### Mask pattern syntax
@@ -78,7 +91,7 @@ const tax = createMaskedInput(document.querySelector<HTMLInputElement>("#tax")!,
 | `a` | Một chữ cái ASCII `[A-Za-z]` | `"aaa-999"` |
 | `*` | Một ký tự chữ hoặc số `[A-Za-z0-9]` | `"****"` |
 | `\x` | Ký tự literal được escape (`\9`, `\a`, `\*`, `\[`, `\{`, `\\`) | `"\9-999"` |
-| `[...]` | Đoạn tùy chọn; bỏ trống vẫn đạt `status === "complete"` | `"(999) 999-9999[ x999]"` |
+| `[...]` | Đoạn tùy chọn; bỏ trống vẫn đạt `complete` | `"(999) 999-9999[ x999]"` |
 | `{n}`, `{n,m}`, `{n,}` | Lặp token đứng trước (`{n,}` tối đa 64 slot) | `"9{4}-9{2,4}"` |
 | Key tùy chỉnh | Một ký tự khai báo trong `tokens` với `{ test, transform? }` | `"AA-9999-HH"` |
 
@@ -136,12 +149,26 @@ const licenseOptions = {
 
 ### Quick start
 
-```ts
-import { createOtpInput } from "@zealakit/pattern-input-vanilla";
+```svelte
+<script lang="ts">
+  import { InputOTP } from "@zealakit/pattern-input-svelte";
 
-const group = document.querySelector<HTMLElement>("#code")!;
-const otp = createOtpInput(group, { length: 6, name: "code" });
-// Call otp.refresh() after adding or removing slot elements; otp.destroy() on teardown.
+  let code = $state("");
+</script>
+
+<InputOTP maxLength={6} bind:value={code} name="code" label="Verification code">
+  <InputOTP.Group>
+    <InputOTP.Slot index={0} />
+    <InputOTP.Slot index={1} />
+    <InputOTP.Slot index={2} />
+  </InputOTP.Group>
+  <InputOTP.Separator>-</InputOTP.Separator>
+  <InputOTP.Group>
+    <InputOTP.Slot index={3} />
+    <InputOTP.Slot index={4} />
+    <InputOTP.Slot index={5} />
+  </InputOTP.Group>
+</InputOTP>
 ```
 
 ### OtpOptions
@@ -174,7 +201,11 @@ Truyền `value` và `onValueChange` để dùng chế độ controlled. `onValu
 
 ## Contract and lifecycle
 
-Mỗi instance cung cấp `value`, `formattedValue`, `status`, `getInputProps()` (hoặc `getGroupProps()`, `getSlotProps(i)`, `getHiddenInputProps()`), `setValue`, `clear`, `focus`, `undo`, `redo`, `setOptions`, `subscribe` và `destroy`. OTP có thêm `refresh()`. `CONTRACT_VERSION`, `GETTER_NAMES`, `INSTANCE_API`, `PatternInputError` và `MaskPatternError` đều được export từ package.
+Mỗi factory trả về một Svelte store cùng `value()`, `formattedValue()`, `status()`, `getInputProps(extra?)` (hoặc `getGroupProps()`, `getSlotProps(i)`, `getHiddenInputProps()`), `setValue`, `clear`, `focus`, `undo`, `redo`, `setOptions`, `sync()` và `attach(node)`. `<NumberInput>`, `<MaskedInput>` và `<InputOTP>` hỗ trợ `bind:value` và truyền thẳng thuộc tính HTML. Package export đầy đủ `CONTRACT_VERSION`, `GETTER_NAMES`, `INSTANCE_API`, `PatternInputError`, `MaskPatternError` và các type tiện ích.
+
+## SvelteKit
+
+Mọi import đều an toàn với SSR. Gọi `field.sync()` trong `$effect.pre` khi dùng factory, và bọc `getInputProps()` trong `$derived.by(() => { void $field; return field.getInputProps(); })` để `aria-invalid` cập nhật ra DOM.
 
 ## Styling hooks
 
@@ -223,7 +254,7 @@ input[aria-invalid="true"] {
 
 ## Agent Skill
 
-Thêm skill tích hợp cho AI agent: [Pattern Input Vanilla](https://github.com/zealakit/pattern-input/blob/main/skills/pattern-input-vanilla.md).
+Thêm skill tích hợp cho AI agent: [Pattern Input Svelte](https://github.com/zealakit/pattern-input/blob/main/skills/pattern-input-svelte.md).
 
 ## License
 
