@@ -15,7 +15,7 @@ Vanilla JS / TS でホストが所有する `<input>` に number、masked、one-
 pnpm add @zealakit/pattern-input @zealakit/pattern-input-vanilla @zealakit/ui-engine
 ```
 
-`@zealakit/pattern-input` と `@zealakit/ui-engine`（`^1.0.0-beta.2`）が必須の peer dependency です。
+`@zealakit/pattern-input` と `@zealakit/ui-engine`（`^1.0.0-beta.3`）が必須の peer dependency です。
 
 ## Number input
 

@@ -19,7 +19,7 @@ pnpm add @zealakit/pattern-input @zealakit/ui-engine
 pnpm add @zealakit/pattern-input @zealakit/pattern-input-react @zealakit/ui-engine
 ```
 
-`@zealakit/ui-engine` (`^1.0.0-beta.2`) est une peer dependency requise.
+`@zealakit/ui-engine` (`^1.0.0-beta.3`) est une peer dependency requise.
 
 ## Status
 

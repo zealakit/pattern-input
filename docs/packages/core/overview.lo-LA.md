@@ -19,7 +19,7 @@ pnpm add @zealakit/pattern-input @zealakit/ui-engine
 pnpm add @zealakit/pattern-input @zealakit/pattern-input-react @zealakit/ui-engine
 ```
 
-`@zealakit/ui-engine` (`^1.0.0-beta.2`) ແມ່ນ peer dependency ທີ່ຈຳເປັນ.
+`@zealakit/ui-engine` (`^1.0.0-beta.3`) ແມ່ນ peer dependency ທີ່ຈຳເປັນ.
 
 ## Status
 

@@ -15,7 +15,7 @@ Composables et composants avec render-function pour les champs number, masked et
 pnpm add @zealakit/pattern-input @zealakit/pattern-input-vue @zealakit/ui-engine
 ```
 
-`@zealakit/pattern-input` et `@zealakit/ui-engine` (`^1.0.0-beta.2`) sont des peer dependencies requises.
+`@zealakit/pattern-input` et `@zealakit/ui-engine` (`^1.0.0-beta.3`) sont des peer dependencies requises.
 
 ## Number input
 

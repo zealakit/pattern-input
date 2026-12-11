@@ -15,7 +15,7 @@ Fábricas, actions y componentes para campos number, masked y one-time-code en S
 pnpm add @zealakit/pattern-input @zealakit/pattern-input-svelte @zealakit/ui-engine
 ```
 
-`@zealakit/pattern-input` y `@zealakit/ui-engine` (`^1.0.0-beta.2`) son dependencias peer obligatorias.
+`@zealakit/pattern-input` y `@zealakit/ui-engine` (`^1.0.0-beta.3`) son dependencias peer obligatorias.
 
 ## Number input
 

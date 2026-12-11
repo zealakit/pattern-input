@@ -15,7 +15,7 @@ Composables und Render-Function-Komponenten für Number-, Masked- und One-Time-C
 pnpm add @zealakit/pattern-input @zealakit/pattern-input-vue @zealakit/ui-engine
 ```
 
-`@zealakit/pattern-input` und `@zealakit/ui-engine` (`^1.0.0-beta.2`) sind erforderliche Peer-Dependencies.
+`@zealakit/pattern-input` und `@zealakit/ui-engine` (`^1.0.0-beta.3`) sind erforderliche Peer-Dependencies.
 
 ## Number input
 

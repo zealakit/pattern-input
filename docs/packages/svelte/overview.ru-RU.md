@@ -15,7 +15,7 @@
 pnpm add @zealakit/pattern-input @zealakit/pattern-input-svelte @zealakit/ui-engine
 ```
 
-`@zealakit/pattern-input` и `@zealakit/ui-engine` (`^1.0.0-beta.2`) являются обязательными peer-зависимостями.
+`@zealakit/pattern-input` и `@zealakit/ui-engine` (`^1.0.0-beta.3`) являются обязательными peer-зависимостями.
 
 ## Number input
 

@@ -15,7 +15,7 @@
 pnpm add @zealakit/pattern-input @zealakit/pattern-input-vanilla @zealakit/ui-engine
 ```
 
-`@zealakit/pattern-input` ແລະ `@zealakit/ui-engine` (`^1.0.0-beta.2`) ແມ່ນ peer dependencies ທີ່ຈຳເປັນ.
+`@zealakit/pattern-input` ແລະ `@zealakit/ui-engine` (`^1.0.0-beta.3`) ແມ່ນ peer dependencies ທີ່ຈຳເປັນ.
 
 ## Number input
 

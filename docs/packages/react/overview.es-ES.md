@@ -15,7 +15,7 @@ Hooks y componentes ligeros para campos number, masked y one-time-code en React 
 pnpm add @zealakit/pattern-input @zealakit/pattern-input-react @zealakit/ui-engine
 ```
 
-`@zealakit/pattern-input` y `@zealakit/ui-engine` (`^1.0.0-beta.2`) son dependencias peer obligatorias.
+`@zealakit/pattern-input` y `@zealakit/ui-engine` (`^1.0.0-beta.3`) son dependencias peer obligatorias.
 
 ## Number input
 

@@ -15,7 +15,7 @@ Hooks and thin components for number, masked, and one-time-code fields in React 
 pnpm add @zealakit/pattern-input @zealakit/pattern-input-react @zealakit/ui-engine
 ```
 
-`@zealakit/pattern-input` and `@zealakit/ui-engine` (`^1.0.0-beta.2`) are required peer dependencies.
+`@zealakit/pattern-input` and `@zealakit/ui-engine` (`^1.0.0-beta.3`) are required peer dependencies.
 
 ## Number input
 

@@ -15,7 +15,7 @@ Adjunta comportamiento de campos number, masked y one-time-code a elementos `<in
 pnpm add @zealakit/pattern-input @zealakit/pattern-input-vanilla @zealakit/ui-engine
 ```
 
-`@zealakit/pattern-input` y `@zealakit/ui-engine` (`^1.0.0-beta.2`) son dependencias peer obligatorias.
+`@zealakit/pattern-input` y `@zealakit/ui-engine` (`^1.0.0-beta.3`) son dependencias peer obligatorias.
 
 ## Number input
 
