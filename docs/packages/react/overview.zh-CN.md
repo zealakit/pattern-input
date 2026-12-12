@@ -1,10 +1,10 @@
-# @zealakit/pattern-input-vanilla
+# @zealakit/pattern-input-react
 
-[English](https://github.com/zealakit/pattern-input/blob/main/packages/vanilla/README.md) | [Tiếng Việt](https://github.com/zealakit/pattern-input/blob/main/packages/vanilla/README_VI.md) | [中文](https://github.com/zealakit/pattern-input/blob/main/packages/vanilla/README_CN.md)
+[English](https://github.com/zealakit/pattern-input/blob/main/docs/packages/react/overview.en-US.md) | [Tiếng Việt](https://github.com/zealakit/pattern-input/blob/main/docs/packages/react/overview.vi-VN.md) | [中文](https://github.com/zealakit/pattern-input/blob/main/docs/packages/react/overview.zh-CN.md) | [Русский](https://github.com/zealakit/pattern-input/blob/main/docs/packages/react/overview.ru-RU.md) | [Español](https://github.com/zealakit/pattern-input/blob/main/docs/packages/react/overview.es-ES.md) | [日本語](https://github.com/zealakit/pattern-input/blob/main/docs/packages/react/overview.ja-JP.md) | [ລາວ](https://github.com/zealakit/pattern-input/blob/main/docs/packages/react/overview.lo-LA.md) | [Français](https://github.com/zealakit/pattern-input/blob/main/docs/packages/react/overview.fr-FR.md) | [Deutsch](https://github.com/zealakit/pattern-input/blob/main/docs/packages/react/overview.de-DE.md)
 
 ![Zealakit Pattern Input cover](https://github.com/zealakit/pattern-input/blob/main/assets/images/pattern-input-cover.jpg?raw=true)
 
-在 Vanilla JS / TS 中为宿主拥有的原生输入框附加数字、掩码与一次性验证码（OTP）行为。
+适用于 React 18 与 19 的数字、掩码与一次性验证码（OTP）Hooks 与轻量组件。
 
 > **Note**
 > 本包不提供 CSS、不提供类名，也不内置校验引擎。它只为你自己的元素附加行为；样式与规则完全由你掌控。
@@ -12,23 +12,23 @@
 ## Install
 
 ```bash
-pnpm add @zealakit/pattern-input @zealakit/pattern-input-vanilla @zealakit/ui-engine
+pnpm add @zealakit/pattern-input @zealakit/pattern-input-react @zealakit/ui-engine
 ```
 
-`@zealakit/pattern-input` 与 `@zealakit/ui-engine`（`^1.0.0-beta.2`）为必需的对等依赖（peer dependency）。
+`@zealakit/pattern-input` 与 `@zealakit/ui-engine`（`^1.0.0-beta.3`）为必需的对等依赖（peer dependency）。
 
 ## Number input
 
 ### Quick start
 
-```ts
-import { createNumberInput } from "@zealakit/pattern-input-vanilla";
+```tsx
+import { NumberInput, useNumberInput } from "@zealakit/pattern-input-react";
 
-const price = createNumberInput(document.querySelector<HTMLInputElement>("#price")!, {
-  maximumFractionDigits: 2,
-  min: 0,
-  max: 100000,
-});
+<NumberInput id="price" placeholder="1,234.56" maximumFractionDigits={2} min={0} />;
+
+// Or use the hook directly:
+const price = useNumberInput({ maximumFractionDigits: 2 });
+<input {...price.getInputProps({ id: "price" })} />;
 ```
 
 ### NumberOptions
@@ -40,7 +40,7 @@ const price = createNumberInput(document.querySelector<HTMLInputElement>("#price
 | `groupSeparator` | `string` | 取自 `locale` | 分组分隔符；传 `""` 可关闭分组。 |
 | `minimumFractionDigits` | `number` | `0` | 提交时最少补齐的小数位数。 |
 | `maximumFractionDigits` | `number` | `20` | 输入允许的最大小数位数或提交时舍入的位数。 |
-| `rounding` | `"truncate" \| "round-half-up" \| "round-half-even"` | `"round-half-up"` | 提交时小数位数超出 `maximumFractionDigits` 所用的舍入模式。 |
+| `rounding` | `"truncate" \| "round-half-up" \| "round-half-even"` | `"round-half-up"` | 提交时当 `value` 小数位数超出 `maximumFractionDigits` 所用的舍入模式。 |
 | `min` | `number` | `—` | 允许的最小数值。 |
 | `max` | `number` | `—` | 允许的最大数值。 |
 | `step` | `number` | `1` | `ArrowUp` / `ArrowDown` 的步长。 |
@@ -62,12 +62,17 @@ const price = createNumberInput(document.querySelector<HTMLInputElement>("#price
 
 ### Quick start
 
-```ts
-import { createMaskedInput } from "@zealakit/pattern-input-vanilla";
+```tsx
+import { MaskedInput, useMaskedInput } from "@zealakit/pattern-input-react";
 
-const tax = createMaskedInput(document.querySelector<HTMLInputElement>("#tax")!, {
-  mask: ["999.999.999-99", "99.999.999/9999-99"],
+<MaskedInput id="tax" placeholder="123.456.789-00" mask="999.999.999-99" />;
+
+// Or use the hook directly:
+const card = useMaskedInput({
+  mask: ["9999 9999 9999 9999", "9999 999999 99999"],
+  selectMask: (raw) => (/^3[47]/.test(raw) ? 1 : 0),
 });
+<input {...card.getInputProps({ id: "card" })} />;
 ```
 
 ### Mask pattern syntax
@@ -136,12 +141,22 @@ const licenseOptions = {
 
 ### Quick start
 
-```ts
-import { createOtpInput } from "@zealakit/pattern-input-vanilla";
+```tsx
+import { InputOTP } from "@zealakit/pattern-input-react";
 
-const group = document.querySelector<HTMLElement>("#code")!;
-const otp = createOtpInput(group, { length: 6, name: "code" });
-// Call otp.refresh() after adding or removing slot elements; otp.destroy() on teardown.
+<InputOTP maxLength={6} name="code" label="Verification code">
+  <InputOTP.Group>
+    <InputOTP.Slot index={0} />
+    <InputOTP.Slot index={1} />
+    <InputOTP.Slot index={2} />
+  </InputOTP.Group>
+  <InputOTP.Separator>-</InputOTP.Separator>
+  <InputOTP.Group>
+    <InputOTP.Slot index={3} />
+    <InputOTP.Slot index={4} />
+    <InputOTP.Slot index={5} />
+  </InputOTP.Group>
+</InputOTP>;
 ```
 
 ### OtpOptions
@@ -174,7 +189,11 @@ const otp = createOtpInput(group, { length: 6, name: "code" });
 
 ## Contract and lifecycle
 
-每个实例均提供 `value`、`formattedValue`、`status`、`getInputProps()`（或 `getGroupProps()`、`getSlotProps(i)`、`getHiddenInputProps()`）、`setValue`、`clear`、`focus`、`undo`、`redo`、`setOptions`、`subscribe` 与 `destroy`。OTP 实例额外提供 `refresh()`。包内同时导出 `CONTRACT_VERSION`、`GETTER_NAMES`、`INSTANCE_API`、`PatternInputError` 与 `MaskPatternError`。
+每个 Hook 返回 `value`、`formattedValue`、`status`、`controlled`、`getInputProps(extra?)`（或 `getGroupProps()`、`getSlotProps(i)`、`getHiddenInputProps()`）、`setValue`、`clear`、`focus`、`undo` 与 `redo`。`<MaskedInput>` 与 `<NumberInput>` 支持直接透传标准 `<input>` HTML 属性（同时兼容旧版 `inputProps`）。包内导出 `CONTRACT_VERSION`、`GETTER_NAMES`、`INSTANCE_API`、`PatternInputError`、`MaskPatternError` 以及工具类型（`MaskTokenDefinition`、`MaskSelector`、`NumberRounding`、`ChangeReason`、`OtpSlotLabel`）。
+
+## Next.js App Router
+
+请在 `"use client"` 文件中使用 Hooks 和组件。跨 Server Components 边界导入时，请具名导入 `InputOTPGroup`、`InputOTPSlot` 与 `InputOTPSeparator`，不要使用 `InputOTP.Slot` 点语法。
 
 ## Styling hooks
 
@@ -223,7 +242,7 @@ input[aria-invalid="true"] {
 
 ## Agent Skill
 
-为 AI 编程助手添加对应集成 skill：[Pattern Input Vanilla](https://github.com/zealakit/pattern-input/blob/main/skills/pattern-input-vanilla.md)。
+为 AI 编程助手添加对应集成 skill：[Pattern Input React](https://github.com/zealakit/pattern-input/blob/main/skills/pattern-input-react.md)。
 
 ## License
 

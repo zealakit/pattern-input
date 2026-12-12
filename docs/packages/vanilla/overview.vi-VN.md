@@ -1,6 +1,6 @@
 # @zealakit/pattern-input-vanilla
 
-[English](https://github.com/zealakit/pattern-input/blob/main/packages/vanilla/README.md) | [Tiếng Việt](https://github.com/zealakit/pattern-input/blob/main/packages/vanilla/README_VI.md) | [中文](https://github.com/zealakit/pattern-input/blob/main/packages/vanilla/README_CN.md)
+[English](https://github.com/zealakit/pattern-input/blob/main/docs/packages/vanilla/overview.en-US.md) | [Tiếng Việt](https://github.com/zealakit/pattern-input/blob/main/docs/packages/vanilla/overview.vi-VN.md) | [中文](https://github.com/zealakit/pattern-input/blob/main/docs/packages/vanilla/overview.zh-CN.md) | [Русский](https://github.com/zealakit/pattern-input/blob/main/docs/packages/vanilla/overview.ru-RU.md) | [Español](https://github.com/zealakit/pattern-input/blob/main/docs/packages/vanilla/overview.es-ES.md) | [日本語](https://github.com/zealakit/pattern-input/blob/main/docs/packages/vanilla/overview.ja-JP.md) | [ລາວ](https://github.com/zealakit/pattern-input/blob/main/docs/packages/vanilla/overview.lo-LA.md) | [Français](https://github.com/zealakit/pattern-input/blob/main/docs/packages/vanilla/overview.fr-FR.md) | [Deutsch](https://github.com/zealakit/pattern-input/blob/main/docs/packages/vanilla/overview.de-DE.md)
 
 ![Zealakit Pattern Input cover](https://github.com/zealakit/pattern-input/blob/main/assets/images/pattern-input-cover.jpg?raw=true)
 
@@ -15,7 +15,7 @@ Gắn hành vi nhập số, nhập theo mẫu (mask) và mã OTP vào các thẻ
 pnpm add @zealakit/pattern-input @zealakit/pattern-input-vanilla @zealakit/ui-engine
 ```
 
-`@zealakit/pattern-input` và `@zealakit/ui-engine` (`^1.0.0-beta.2`) là peer dependency bắt buộc.
+`@zealakit/pattern-input` và `@zealakit/ui-engine` (`^1.0.0-beta.3`) là peer dependency bắt buộc.
 
 ## Number input
 
@@ -78,7 +78,7 @@ const tax = createMaskedInput(document.querySelector<HTMLInputElement>("#tax")!,
 | `a` | Một chữ cái ASCII `[A-Za-z]` | `"aaa-999"` |
 | `*` | Một ký tự chữ hoặc số `[A-Za-z0-9]` | `"****"` |
 | `\x` | Ký tự literal được escape (`\9`, `\a`, `\*`, `\[`, `\{`, `\\`) | `"\9-999"` |
-| `[...]` | Đoạn tùy chọn; bỏ trống vẫn đạt `status === "complete"` | `"(999) 999-9999[ x999]"` |
+| `[...]` | Đoạn tùy chọn; bỏ trống vẫn đạt `complete` | `"(999) 999-9999[ x999]"` |
 | `{n}`, `{n,m}`, `{n,}` | Lặp token đứng trước (`{n,}` tối đa 64 slot) | `"9{4}-9{2,4}"` |
 | Key tùy chỉnh | Một ký tự khai báo trong `tokens` với `{ test, transform? }` | `"AA-9999-HH"` |
 

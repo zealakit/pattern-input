@@ -36,7 +36,7 @@ function cap(value) {
 }
 
 let failed = false;
-console.log("adapter   field    min+gzip");
+console.log("adapter   field    min+gzip (bytes)");
 for (const adapter of adapters) {
   for (const field of fields) {
     const source = `

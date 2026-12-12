@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
  */
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const plansRoot = path.resolve(here, "../../../_plans");
+const plansRoot = path.resolve(here, "../../_plans");
 
 const MATRICES = [
   "apg-matrix.json",
@@ -38,7 +38,7 @@ for (const name of MATRICES) {
       const label = row.component ?? row.composition ?? row.adapter;
       assert.ok(label, `${name}: every row names a component or composition`);
       assert.ok(
-        (row.behaviour ?? row.rule ?? "").length > 10,
+        (row.behaviour ?? row.rule ?? "").trim().length > 10,
         `${name}: "${label}" needs a behaviour, not a placeholder`,
       );
       assert.ok(
@@ -62,7 +62,7 @@ for (const name of MATRICES) {
         );
       } else {
         assert.ok(
-          /^\d{2}/.test(String(row.owner)),
+          /^\d{2}(?:-\d+)?$/.test(String(row.owner)),
           `${name}: invalid owner "${row.owner}"`,
         );
       }

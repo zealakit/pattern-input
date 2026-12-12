@@ -23,14 +23,14 @@ when adding support for another source tree; keep hard rules here.
 
 | Area | Path | Package |
 | --- | --- | --- |
-| Internal framework-agnostic kernel (`.`, `./dom`) | `packages/core/` | `@zealakit/pattern-input` |
+| Framework-agnostic kernel (`.`, `./attach`) | `packages/core/` | `@zealakit/pattern-input` (public, `private: false`) |
 | Imperative DOM adapter | `packages/vanilla/` | `@zealakit/pattern-input-vanilla` |
 | React adapter | `packages/react/` | `@zealakit/pattern-input-react` |
 | Vue adapter | `packages/vue/` | `@zealakit/pattern-input-vue` |
 | Svelte adapter | `packages/svelte/` | `@zealakit/pattern-input-svelte` |
 | Integration examples | `examples/{vanilla,react,vue,svelte,nextjs}/` | private |
 | Real-browser checks (Playwright) | `e2e/` | private |
-| Product documentation | root `README*.md` + `packages/*/README*.md` (EN, VI, CN) | — |
+| Product documentation | `README.md` (`README.md` symlink) + `docs/overview/overview.<locale>.md` + `docs/packages/<pkg>/overview.<locale>.md` (9 locales) + `packages/*/README.md` npm cards | — |
 | User-facing integration skills | `skills/pattern-input-*.md` | — |
 | Dependency monitor | `monitor/` | local dashboard |
 | Release packaging helper | `scripts/pack-packages.mjs` | — |
@@ -51,12 +51,12 @@ pnpm format       # oxfmt
 pnpm format:check # oxfmt --check
 pnpm check        # build + typecheck + test + lint + format check
 pnpm clean        # remove package/example build output and local tarballs
-pnpm pack:packages # pack the four adapter tarballs, core bundled in, into artifacts/ (no publish)
+pnpm pack:packages # pack all five package tarballs into artifacts/ (no publish)
 pnpm size         # esbuild gzip budget per adapter × field
 pnpm release:check # full checks + package gates + size (no publish)
-pnpm npm:publish:check # build + test all five, pack/bundle/inspect the four adapters (no publish)
-pnpm npm:publish:all   # same preflight, then publish the four adapters (core is never published)
-pnpm readme:check # README structure: EN/VI/CN parity, absolute links, H1 = package name
+pnpm npm:publish:check # build + test all five, pack/inspect all five packages (no publish)
+pnpm npm:publish:all   # same preflight, then publish all five packages
+pnpm readme:check # README & docs structure: 9-locale parity, symlink, npm cards, unwrapped paragraphs, absolute links
 pnpm e2e          # Playwright: builds fixtures, runs every example on all projects
 
 pnpm dev:vanilla
@@ -73,8 +73,8 @@ pnpm monitor      # dependency dashboard at http://127.0.0.1:4177
 - **Dependency direction:** adapters → core. Core never imports React, Vue, Svelte, or any
   adapter. No adapter imports another adapter. No circular dependencies.
 - **Core has two entry points:** `.` is pure — no DOM globals, no framework runtime, no CSS.
-  `./dom` holds the one shared DOM binding (`beforeinput`, IME, clipboard, selection, focus).
-  Only adapters import `./dom`. `tsconfig.pure.json` typechecks `src/` without
+  `./attach` holds the one shared DOM binding (`beforeinput`, IME, clipboard, selection, focus).
+  Only adapters import `./attach`. `tsconfig.pure.json` typechecks `src/` without
   `src/dom/` and with `lib: ["ES2022"]`, so any DOM use in the pure entry fails `pnpm typecheck`.
 - **Value model:** every field exposes `rawValue` (machine-readable) and `formattedValue`
   (exactly what the user sees); they are never conflated. Status is
@@ -84,15 +84,9 @@ pnpm monitor      # dependency dashboard at http://127.0.0.1:4177
   is a sticky position relative to the raw value, never stored as a formatted-string index.
 - **IME:** composition commits once at `compositionend`; no formatting, rejection, or state commit
   happens between `compositionstart` and `compositionend`.
-- **DOM writing:** the `./dom` binding is the only writer of `el.value` and selection. Framework
+- **DOM writing:** the `./attach` binding is the only writer of `el.value` and selection. Framework
   adapters never bind `value` reactively, which is what keeps re-renders from moving the caret.
-- **Public packaging:** only the four adapters are published to npm. Core is `"private": true`
-  and never published: `scripts/bundle-core.mjs` copies the built core into each adapter tarball
-  (`dist/vendor/core/`, both entries), rewrites `@zealakit/pattern-input` and
-  `@zealakit/pattern-input/dom` imports to relative paths, and replaces the core dependency
-  with core's own runtime dependencies. Page-global core state must go through a
-  `globalThis` + `Symbol.for` key, never a bare module-level variable, so adapters bundling
-  separate copies still share it. Never document core as an install or configuration entry point.
+- **Public packaging:** `@zealakit/pattern-input` and the four adapters are published to npm (`"private": false`). Adapters declare `@zealakit/pattern-input` as a peer dependency rather than bundling it. Page-global core state must go through a `globalThis` + `Symbol.for` key, never a bare module-level variable, so multiple copies still share it.
 - **No styles, no validation engine:** no CSS, class names, themes, or design tokens; no bundled
   schema validator (consumer callbacks only). Never wrap or replace a plain-text `<input>`.
 - **Lint suppressions:** use `// oxlint-disable-next-line <rule> -- reason` (or a block
@@ -109,10 +103,12 @@ pnpm monitor      # dependency dashboard at http://127.0.0.1:4177
 - **Package surface:** do not export speculative or unimplemented APIs. No placeholder
   components, no fake implementations. Every package starts as `export {};` and grows only when a
   plan implements a primitive.
-- **Documentation:** there is intentionally no `docs/` folder and no separate docs app. Product
-  documentation lives only in the root README and package READMEs, in EN, VI, and CN, following
-  the [readme-system skill](skills/readme-system/SKILL.md). The prop-getter contract lives in the
-  READMEs and the [pattern-input skill](skills/pattern-input/SKILL.md).
+- **Documentation:** product documentation lives in `README.md` (with root `README.md` as a
+  relative symlink to it), `docs/overview/overview.<locale>.md`, and
+  `docs/packages/<pkg>/overview.<locale>.md` across all 9 locales, while `packages/*/README.md` are
+  concise real npm cards, following the [readme-system skill](skills/readme-system/SKILL.md). The
+  prop-getter contract lives in the package overviews and the
+  [pattern-input skill](skills/pattern-input/SKILL.md).
 - **Commits:** one commit per plan, message `feat(<scope>): <plan title>` (`chore` for plan 00 and
   13). No `Co-Authored-By` or other AI attribution trailer.
 

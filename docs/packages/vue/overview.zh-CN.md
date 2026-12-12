@@ -1,6 +1,6 @@
 # @zealakit/pattern-input-vue
 
-[English](https://github.com/zealakit/pattern-input/blob/main/packages/vue/README.md) | [Tiếng Việt](https://github.com/zealakit/pattern-input/blob/main/packages/vue/README_VI.md) | [中文](https://github.com/zealakit/pattern-input/blob/main/packages/vue/README_CN.md)
+[English](https://github.com/zealakit/pattern-input/blob/main/docs/packages/vue/overview.en-US.md) | [Tiếng Việt](https://github.com/zealakit/pattern-input/blob/main/docs/packages/vue/overview.vi-VN.md) | [中文](https://github.com/zealakit/pattern-input/blob/main/docs/packages/vue/overview.zh-CN.md) | [Русский](https://github.com/zealakit/pattern-input/blob/main/docs/packages/vue/overview.ru-RU.md) | [Español](https://github.com/zealakit/pattern-input/blob/main/docs/packages/vue/overview.es-ES.md) | [日本語](https://github.com/zealakit/pattern-input/blob/main/docs/packages/vue/overview.ja-JP.md) | [ລາວ](https://github.com/zealakit/pattern-input/blob/main/docs/packages/vue/overview.lo-LA.md) | [Français](https://github.com/zealakit/pattern-input/blob/main/docs/packages/vue/overview.fr-FR.md) | [Deutsch](https://github.com/zealakit/pattern-input/blob/main/docs/packages/vue/overview.de-DE.md)
 
 ![Zealakit Pattern Input cover](https://github.com/zealakit/pattern-input/blob/main/assets/images/pattern-input-cover.jpg?raw=true)
 
@@ -15,7 +15,7 @@
 pnpm add @zealakit/pattern-input @zealakit/pattern-input-vue @zealakit/ui-engine
 ```
 
-`@zealakit/pattern-input` 与 `@zealakit/ui-engine`（`^1.0.0-beta.2`）为必需的对等依赖（peer dependency）。
+`@zealakit/pattern-input` 与 `@zealakit/ui-engine`（`^1.0.0-beta.3`）为必需的对等依赖（peer dependency）。
 
 ## Number input
 
@@ -45,7 +45,7 @@ const field = useNumberInput(() => ({ maximumFractionDigits: 2 }));
 | `groupSeparator` | `string` | 取自 `locale` | 分组分隔符；传 `""` 可关闭分组。 |
 | `minimumFractionDigits` | `number` | `0` | 提交时最少补齐的小数位数。 |
 | `maximumFractionDigits` | `number` | `20` | 输入允许的最大小数位数或提交时舍入的位数。 |
-| `rounding` | `"truncate" \| "round-half-up" \| "round-half-even"` | `"round-half-up"` | 提交时小数位数超出 `maximumFractionDigits` 所用的舍入模式。 |
+| `rounding` | `"truncate" \| "round-half-up" \| "round-half-even"` | `"round-half-up"` | 提交时当 `value` 小数位数超出 `maximumFractionDigits` 所用的舍入模式。 |
 | `min` | `number` | `—` | 允许的最小数值。 |
 | `max` | `number` | `—` | 允许的最大数值。 |
 | `step` | `number` | `1` | `ArrowUp` / `ArrowDown` 的步长。 |

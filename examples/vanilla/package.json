@@ -1,6 +1,6 @@
 {
   "name": "@zealakit/pattern-input-vanilla-example",
-  "version": "1.0.0-beta.4",
+  "version": "1.0.0-beta.5",
   "private": true,
   "description": "Minimal Vite integration smoke test for @zealakit/pattern-input-vanilla.",
   "type": "module",
@@ -13,7 +13,7 @@
   "dependencies": {
     "@zealakit/pattern-input": "workspace:^",
     "@zealakit/pattern-input-vanilla": "workspace:*",
-    "@zealakit/ui-engine": "^1.0.0-beta.2"
+    "@zealakit/ui-engine": "^1.0.0-beta.3"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

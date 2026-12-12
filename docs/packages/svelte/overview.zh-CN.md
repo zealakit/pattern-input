@@ -1,10 +1,10 @@
-# @zealakit/pattern-input-react
+# @zealakit/pattern-input-svelte
 
-[English](https://github.com/zealakit/pattern-input/blob/main/packages/react/README.md) | [Tiếng Việt](https://github.com/zealakit/pattern-input/blob/main/packages/react/README_VI.md) | [中文](https://github.com/zealakit/pattern-input/blob/main/packages/react/README_CN.md)
+[English](https://github.com/zealakit/pattern-input/blob/main/docs/packages/svelte/overview.en-US.md) | [Tiếng Việt](https://github.com/zealakit/pattern-input/blob/main/docs/packages/svelte/overview.vi-VN.md) | [中文](https://github.com/zealakit/pattern-input/blob/main/docs/packages/svelte/overview.zh-CN.md) | [Русский](https://github.com/zealakit/pattern-input/blob/main/docs/packages/svelte/overview.ru-RU.md) | [Español](https://github.com/zealakit/pattern-input/blob/main/docs/packages/svelte/overview.es-ES.md) | [日本語](https://github.com/zealakit/pattern-input/blob/main/docs/packages/svelte/overview.ja-JP.md) | [ລາວ](https://github.com/zealakit/pattern-input/blob/main/docs/packages/svelte/overview.lo-LA.md) | [Français](https://github.com/zealakit/pattern-input/blob/main/docs/packages/svelte/overview.fr-FR.md) | [Deutsch](https://github.com/zealakit/pattern-input/blob/main/docs/packages/svelte/overview.de-DE.md)
 
 ![Zealakit Pattern Input cover](https://github.com/zealakit/pattern-input/blob/main/assets/images/pattern-input-cover.jpg?raw=true)
 
-适用于 React 18 与 19 的数字、掩码与一次性验证码（OTP）Hooks 与轻量组件。
+适用于 Svelte 5 的数字、掩码与一次性验证码（OTP）工厂函数、Action 与组件。
 
 > **Note**
 > 本包不提供 CSS、不提供类名，也不内置校验引擎。它只为你自己的元素附加行为；样式与规则完全由你掌控。
@@ -12,23 +12,27 @@
 ## Install
 
 ```bash
-pnpm add @zealakit/pattern-input @zealakit/pattern-input-react @zealakit/ui-engine
+pnpm add @zealakit/pattern-input @zealakit/pattern-input-svelte @zealakit/ui-engine
 ```
 
-`@zealakit/pattern-input` 与 `@zealakit/ui-engine`（`^1.0.0-beta.2`）为必需的对等依赖（peer dependency）。
+`@zealakit/pattern-input` 与 `@zealakit/ui-engine`（`^1.0.0-beta.3`）为必需的对等依赖（peer dependency）。
 
 ## Number input
 
 ### Quick start
 
-```tsx
-import { NumberInput, useNumberInput } from "@zealakit/pattern-input-react";
+```svelte
+<script lang="ts">
+  import { NumberInput, createNumberInput, fieldAction } from "@zealakit/pattern-input-svelte";
 
-<NumberInput id="price" placeholder="1,234.56" maximumFractionDigits={2} min={0} />;
+  let amount = $state<number | null>(null);
+  const field = createNumberInput(() => ({ maximumFractionDigits: 2 }));
+  $effect.pre(() => { field.sync(); });
+  const props = $derived.by(() => { void $field; return field.getInputProps({ id: "price" }); });
+</script>
 
-// Or use the hook directly:
-const price = useNumberInput({ maximumFractionDigits: 2 });
-<input {...price.getInputProps({ id: "price" })} />;
+<NumberInput bind:value={amount} id="price-comp" options={{ maximumFractionDigits: 2 }} />
+<input {...props} use:fieldAction={field} />
 ```
 
 ### NumberOptions
@@ -40,7 +44,7 @@ const price = useNumberInput({ maximumFractionDigits: 2 });
 | `groupSeparator` | `string` | 取自 `locale` | 分组分隔符；传 `""` 可关闭分组。 |
 | `minimumFractionDigits` | `number` | `0` | 提交时最少补齐的小数位数。 |
 | `maximumFractionDigits` | `number` | `20` | 输入允许的最大小数位数或提交时舍入的位数。 |
-| `rounding` | `"truncate" \| "round-half-up" \| "round-half-even"` | `"round-half-up"` | 提交时小数位数超出 `maximumFractionDigits` 所用的舍入模式。 |
+| `rounding` | `"truncate" \| "round-half-up" \| "round-half-even"` | `"round-half-up"` | 提交时当 `value` 小数位数超出 `maximumFractionDigits` 所用的舍入模式。 |
 | `min` | `number` | `—` | 允许的最小数值。 |
 | `max` | `number` | `—` | 允许的最大数值。 |
 | `step` | `number` | `1` | `ArrowUp` / `ArrowDown` 的步长。 |
@@ -62,17 +66,21 @@ const price = useNumberInput({ maximumFractionDigits: 2 });
 
 ### Quick start
 
-```tsx
-import { MaskedInput, useMaskedInput } from "@zealakit/pattern-input-react";
+```svelte
+<script lang="ts">
+  import { MaskedInput, createMaskedInput, fieldAction } from "@zealakit/pattern-input-svelte";
 
-<MaskedInput id="tax" placeholder="123.456.789-00" mask="999.999.999-99" />;
+  let tax = $state("");
+  const card = createMaskedInput(() => ({
+    mask: ["9999 9999 9999 9999", "9999 999999 99999"],
+    selectMask: (raw) => (/^3[47]/.test(raw) ? 1 : 0),
+  }));
+  $effect.pre(() => { card.sync(); });
+  const cardProps = $derived.by(() => { void $card; return card.getInputProps({ id: "card" }); });
+</script>
 
-// Or use the hook directly:
-const card = useMaskedInput({
-  mask: ["9999 9999 9999 9999", "9999 999999 99999"],
-  selectMask: (raw) => (/^3[47]/.test(raw) ? 1 : 0),
-});
-<input {...card.getInputProps({ id: "card" })} />;
+<MaskedInput bind:value={tax} id="tax" options={{ mask: "999.999.999-99" }} />
+<input {...cardProps} use:fieldAction={card} />
 ```
 
 ### Mask pattern syntax
@@ -141,10 +149,14 @@ const licenseOptions = {
 
 ### Quick start
 
-```tsx
-import { InputOTP } from "@zealakit/pattern-input-react";
+```svelte
+<script lang="ts">
+  import { InputOTP } from "@zealakit/pattern-input-svelte";
 
-<InputOTP maxLength={6} name="code" label="Verification code">
+  let code = $state("");
+</script>
+
+<InputOTP maxLength={6} bind:value={code} name="code" label="Verification code">
   <InputOTP.Group>
     <InputOTP.Slot index={0} />
     <InputOTP.Slot index={1} />
@@ -156,7 +168,7 @@ import { InputOTP } from "@zealakit/pattern-input-react";
     <InputOTP.Slot index={4} />
     <InputOTP.Slot index={5} />
   </InputOTP.Group>
-</InputOTP>;
+</InputOTP>
 ```
 
 ### OtpOptions
@@ -189,11 +201,11 @@ import { InputOTP } from "@zealakit/pattern-input-react";
 
 ## Contract and lifecycle
 
-每个 Hook 返回 `value`、`formattedValue`、`status`、`controlled`、`getInputProps(extra?)`（或 `getGroupProps()`、`getSlotProps(i)`、`getHiddenInputProps()`）、`setValue`、`clear`、`focus`、`undo` 与 `redo`。`<MaskedInput>` 与 `<NumberInput>` 支持直接透传标准 `<input>` HTML 属性（同时兼容旧版 `inputProps`）。包内导出 `CONTRACT_VERSION`、`GETTER_NAMES`、`INSTANCE_API`、`PatternInputError`、`MaskPatternError` 以及工具类型（`MaskTokenDefinition`、`MaskSelector`、`NumberRounding`、`ChangeReason`、`OtpSlotLabel`）。
+每个工厂函数返回 Svelte store 以及 `value()`、`formattedValue()`、`status()`、`getInputProps(extra?)`（或 `getGroupProps()`、`getSlotProps(i)`、`getHiddenInputProps()`）、`setValue`、`clear`、`focus`、`undo`、`redo`、`setOptions`、`sync()` 与 `attach(node)`。`<NumberInput>`、`<MaskedInput>` 与 `<InputOTP>` 支持 `bind:value` 与直接透传 HTML 属性。包内导出 `CONTRACT_VERSION`、`GETTER_NAMES`、`INSTANCE_API`、`PatternInputError`、`MaskPatternError` 与工具类型。
 
-## Next.js App Router
+## SvelteKit
 
-请在 `"use client"` 文件中使用 Hooks 和组件。跨 Server Components 边界导入时，请具名导入 `InputOTPGroup`、`InputOTPSlot` 与 `InputOTPSeparator`，不要使用 `InputOTP.Slot` 点语法。
+所有导入均为 SSR 安全。使用工厂函数时请在 `$effect.pre` 中调用 `field.sync()`，并将 `getInputProps()` 包在 `$derived.by(() => { void $field; return field.getInputProps(); })` 中以确保 `aria-invalid` 同步到 DOM。
 
 ## Styling hooks
 
@@ -242,7 +254,7 @@ input[aria-invalid="true"] {
 
 ## Agent Skill
 
-为 AI 编程助手添加对应集成 skill：[Pattern Input React](https://github.com/zealakit/pattern-input/blob/main/skills/pattern-input-react.md)。
+为 AI 编程助手添加对应集成 skill：[Pattern Input Svelte](https://github.com/zealakit/pattern-input/blob/main/skills/pattern-input-svelte.md)。
 
 ## License
 

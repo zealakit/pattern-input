@@ -1,20 +1,20 @@
 {
   "note": "gzip bytes of each published entry (X31). Regenerate with --write.",
   "packages": {
+    "@zealakit/pattern-input": {
+      "gzip": 26875
+    },
     "@zealakit/pattern-input-react": {
-      "gzip": 3722
+      "gzip": 3827
     },
     "@zealakit/pattern-input-svelte": {
-      "gzip": 1694
+      "gzip": 3169
     },
     "@zealakit/pattern-input-vanilla": {
-      "gzip": 2089
+      "gzip": 2098
     },
     "@zealakit/pattern-input-vue": {
-      "gzip": 2861
-    },
-    "@zealakit/pattern-input": {
-      "gzip": 26106
+      "gzip": 2887
     }
   }
 }
