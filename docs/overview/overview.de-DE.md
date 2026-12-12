@@ -58,7 +58,7 @@ pnpm add @zealakit/pattern-input @zealakit/ui-engine
 
 ## Status
 
-Dies ist `1.0.0-beta.4`. Alle drei Felder (Number, Masked, OTP) funktionieren in jedem Adapter mit demselben Prop-Getter-Vertrag und identischen Konformitätsvektoren. Die Pakete liefern keine Styles, keine Validierungs-Engine und umschließen niemals ein normales Text-Input.
+Dies ist `1.0.0-beta.5`. Alle drei Felder (Number, Masked, OTP) funktionieren in jedem Adapter mit demselben Prop-Getter-Vertrag und identischen Konformitätsvektoren. Die Pakete liefern keine Styles, keine Validierungs-Engine und umschließen niemals ein normales Text-Input.
 
 ## Behavior
 

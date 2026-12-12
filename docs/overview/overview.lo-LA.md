@@ -58,7 +58,7 @@ pnpm add @zealakit/pattern-input @zealakit/ui-engine
 
 ## Status
 
-ນີ້ແມ່ນ `1.0.0-beta.4`. ທັງສາມຊ່ອງ (number, masked, OTP) ເຮັດວຽກໃນທຸກ adapter ດ້ວຍ contract prop-getter ແລະ conformance vectors ດຽວກັນ. ແພັກເກດບໍ່ໄດ້ສົ່ງ style, ບໍ່ມີ validation engine ແລະ ບໍ່ຫໍ່ plain-text input.
+ນີ້ແມ່ນ `1.0.0-beta.5`. ທັງສາມຊ່ອງ (number, masked, OTP) ເຮັດວຽກໃນທຸກ adapter ດ້ວຍ contract prop-getter ແລະ conformance vectors ດຽວກັນ. ແພັກເກດບໍ່ໄດ້ສົ່ງ style, ບໍ່ມີ validation engine ແລະ ບໍ່ຫໍ່ plain-text input.
 
 ## Behavior
 

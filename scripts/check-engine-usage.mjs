@@ -107,10 +107,13 @@ for (const name of PACKAGES) {
   if (manifest.dependencies?.[ENGINE] !== undefined) {
     fail("NS1", `${name}: lists ${ENGINE} in dependencies; it must be a peer`);
   }
-  const usesEngine = walk(path.join(packageDir, "src")).some(
-    (file) =>
-      /\.(ts|tsx|js|svelte|vue)$/.test(file) &&
-      readFileSync(file, "utf8").includes(ENGINE),
+  const srcFiles = walk(path.join(packageDir, "src")).filter((candidate) =>
+    /\.(ts|tsx|mts|js|jsx|mjs|svelte|vue)$/.test(candidate),
+  );
+  const usesEngine = srcFiles.some((file) =>
+    /(?:from\s+|import\s*\(|import\s+|require\s*\()\s*["']@zealakit\/ui-engine/.test(
+      readFileSync(file, "utf8"),
+    ),
   );
   if (
     usesEngine &&
@@ -120,14 +123,12 @@ for (const name of PACKAGES) {
     fail("NS1", `${name}: imports ${ENGINE} but has no peerDependencies entry`);
   }
 
-  for (const file of walk(path.join(packageDir, "src")).filter((candidate) =>
-    /\.(ts|tsx|js|svelte|vue)$/.test(candidate),
-  )) {
-    const relative = path.relative(rootDir, file);
+  for (const file of srcFiles) {
+    const relative = path.relative(rootDir, file).replaceAll("\\", "/");
     const source = readFileSync(file, "utf8");
 
     for (const match of source.matchAll(
-      /(?:from\s+|import\s*\()\s*["']([^"']*@zealakit\/ui-engine[^"']*)["']/g,
+      /(?:from\s+|import\s*\(|import\s+|require\s*\()\s*["']([^"']*@zealakit\/ui-engine[^"']*)["']/g,
     )) {
       const specifier = match[1];
       if (!PUBLIC_SUBPATHS.has(specifier)) {
@@ -153,7 +154,7 @@ for (const name of PACKAGES) {
         `${relative}: reads package-global state through its own getGlobalState`,
       );
     }
-    if (/Symbol\.for\(\s*["']@zealakit\//.test(source)) {
+    if (/Symbol\.for\(\s*["'`]@zealakit\//.test(source)) {
       fail("NQ2", `${relative}: defines its own page-global Symbol.for key`);
     }
     if (
@@ -191,5 +192,5 @@ if (failures.length > 0) {
 }
 
 console.log(
-  `check-engine-usage: OK (${PACKAGES.length} packages, no engine dependency, ${ALLOW_LIST.length} allow-listed exception(s)).`,
+  `check-engine-usage: OK (${PACKAGES.length} packages, ${ALLOW_LIST.length} allow-listed exception(s)).`,
 );

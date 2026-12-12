@@ -58,7 +58,7 @@ pnpm add @zealakit/pattern-input @zealakit/ui-engine
 
 ## Status
 
-Esta es la versión `1.0.0-beta.4`. Los tres campos (number, masked, OTP) funcionan en cada adaptador, con el mismo contrato prop-getter y vectores de conformidad. Los paquetes no incluyen estilos, ni motor de validación, y nunca envuelven un input de texto plano.
+Esta es la versión `1.0.0-beta.5`. Los tres campos (number, masked, OTP) funcionan en cada adaptador, con el mismo contrato prop-getter y vectores de conformidad. Los paquetes no incluyen estilos, ni motor de validación, y nunca envuelven un input de texto plano.
 
 ## Behavior
 

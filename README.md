@@ -6,7 +6,7 @@
 
 Headless behavioral primitives for number, masked, and one-time-code input fields in Vanilla TypeScript, React, Vue, and Svelte.
 
-Status: **`1.0.0-beta.4` — all three fields (number, masked, OTP) work across every adapter.**
+Status: **`1.0.0-beta.5` — all three fields (number, masked, OTP) work across every adapter.**
 
 > **Note**
 > Pattern Input is a focused, headless set of primitives for number, masked, and one-time-code fields. It ships no CSS and renders no styled markup, so you keep full control of the visuals. Date pickers, currency conversion, phone-number metadata, and a validation engine are not implemented.

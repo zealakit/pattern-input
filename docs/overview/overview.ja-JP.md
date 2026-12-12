@@ -58,7 +58,7 @@ pnpm add @zealakit/pattern-input @zealakit/ui-engine
 
 ## Status
 
-現在のバージョンは `1.0.0-beta.4` です。3 種類のフィールド（number、masked、OTP）すべてが全アダプターで動作し、同じ prop-getter 契約と適合性テストベクターを備えています。パッケージはスタイルを含まず、バリデーションエンジンも持たず、通常のテキスト input をラップすることもありません。
+現在のバージョンは `1.0.0-beta.5` です。3 種類のフィールド（number、masked、OTP）すべてが全アダプターで動作し、同じ prop-getter 契約と適合性テストベクターを備えています。パッケージはスタイルを含まず、バリデーションエンジンも持たず、通常のテキスト input をラップすることもありません。
 
 ## Behavior
 
