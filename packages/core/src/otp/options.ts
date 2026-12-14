@@ -56,7 +56,6 @@ export class OtpOptionsError extends Error {
 
 const MIN_LENGTH = 1;
 const MAX_LENGTH = 32;
-const cache = new WeakMap<OtpOptions, ResolvedOtpOptions>();
 
 const defaultSlotLabel: OtpSlotLabel = (index, length) =>
   `Character ${index + 1} of ${length}`;
@@ -89,13 +88,7 @@ function resolve(options: OtpOptions): ResolvedOtpOptions {
   });
 }
 
-/** Resolve OTP options once; cached per options object identity. */
+/** Resolve OTP options from the current options object. */
 export function resolveOtpOptions(options: OtpOptions): ResolvedOtpOptions {
-  const cached = cache.get(options);
-  if (cached) {
-    return cached;
-  }
-  const resolved = resolve(options);
-  cache.set(options, resolved);
-  return resolved;
+  return resolve(options);
 }

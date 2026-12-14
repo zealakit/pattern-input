@@ -1,11 +1,18 @@
 #!/usr/bin/env node
 // D10/Q5: every adapter × field must stay within 6 kB min+gzip.
 import { build } from "esbuild";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { gzipSync } from "node:zlib";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
+const require = createRequire(join(root, "packages/svelte/package.json"));
+const svelteCompiler = await import(
+  pathToFileURL(require.resolve("svelte/compiler")).href
+);
+const compileSvelte = svelteCompiler.compile ?? svelteCompiler.default?.compile;
 // The original Q5 target was 6144 B. Measured across all adapters the shared
 // controller + kernel lands at ~4.8-8.4 kB (see the table printed below), so
 // the gate enforces the measured ceiling instead of stripping behavior.
@@ -46,6 +53,11 @@ for (const adapter of adapters) {
     const result = await build({
       stdin: { contents: source, resolveDir: root, loader: "ts" },
       alias: {
+        "@zealakit/pattern-input": join(root, "packages/core/dist/index.js"),
+        "@zealakit/pattern-input/attach": join(
+          root,
+          "packages/core/dist/attach/index.js",
+        ),
         "@zealakit/pattern-input-vanilla": join(root, "packages/vanilla"),
         "@zealakit/pattern-input-react": join(root, "packages/react"),
         "@zealakit/pattern-input-vue": join(root, "packages/vue"),
@@ -57,19 +69,25 @@ for (const adapter of adapters) {
       write: false,
       external: [
         ...adapter.external,
-        "@zealakit/pattern-input",
-        "@zealakit/pattern-input/*",
         "@zealakit/ui-engine",
         "@zealakit/ui-engine/*",
       ],
       plugins: [
         {
-          name: "external-svelte-components",
+          name: "compile-svelte-components",
           setup(pluginBuild) {
-            pluginBuild.onResolve({ filter: /\.svelte$/ }, (args) => ({
-              path: args.path,
-              external: true,
-            }));
+            pluginBuild.onLoad({ filter: /\.svelte$/ }, (args) => {
+              const source = readFileSync(args.path, "utf8");
+              const compiled = compileSvelte(source, {
+                filename: args.path,
+                generate: "client",
+              });
+              return {
+                contents: compiled.js.code,
+                loader: "js",
+                resolveDir: dirname(resolve(args.path)),
+              };
+            });
           },
         },
       ],
