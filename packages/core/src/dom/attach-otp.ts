@@ -1,6 +1,9 @@
 import type { FieldController } from "../controller/controller.js";
 import type { OtpEvent, OtpOptions, OtpState } from "../otp/index.js";
-import { createCompositionGuard } from "@zealakit/ui-engine/keyboard";
+import {
+  createCompositionGuard,
+  isImeComposing,
+} from "@zealakit/ui-engine/keyboard";
 import type { CompositionGuard } from "@zealakit/ui-engine/keyboard";
 import { isBrowser } from "./env.js";
 import type { OtpSlotList, OtpSlotRegistry } from "./slot-registry.js";
@@ -40,20 +43,19 @@ export function attachOtpGroup(
    * Enter. `composing` here means "any slot is composing".
    */
   const compositions = new Map<HTMLInputElement, CompositionGuard>();
-  const detachCompositions: (() => void)[] = [];
   const composing = (): boolean =>
     [...compositions.values()].some((guard) => guard.composing);
-  const attached = new WeakSet<HTMLInputElement>();
-  const listeners: Listener[] = [];
+  const slotCleanups = new Map<HTMLInputElement, () => void>();
+  const groupListeners: Listener[] = [];
 
-  const on = (
+  const onGroup = (
     target: EventTarget,
     type: string,
     handler: (event: Event) => void,
   ): void => {
     const listener = handler as EventListener;
     target.addEventListener(type, listener);
-    listeners.push({ target, type, handler: listener });
+    groupListeners.push({ target, type, handler: listener });
   };
 
   const dispatch = (event: Record<string, unknown>): void => {
@@ -93,6 +95,19 @@ export function attachOtpGroup(
 
     // Inputs past the field length are host-owned extras: leave them alone.
     const count = Math.min(slots.length, state.slots.length);
+    const activeSlots = new Set<HTMLInputElement>();
+    for (let index = 0; index < count; index += 1) {
+      const slot = slots[index];
+      if (slot !== undefined) {
+        activeSlots.add(slot);
+      }
+    }
+    for (const [slot, cleanup] of [...slotCleanups]) {
+      if (!activeSlots.has(slot)) {
+        cleanup();
+      }
+    }
+
     for (let index = 0; index < count; index += 1) {
       const slot = slots[index];
       if (slot === undefined) {
@@ -124,10 +139,26 @@ export function attachOtpGroup(
   };
 
   function attachSlot(slot: HTMLInputElement): void {
-    if (attached.has(slot)) {
+    if (slotCleanups.has(slot)) {
       return;
     }
-    attached.add(slot);
+
+    const slotListeners: Listener[] = [];
+    const on = (
+      target: EventTarget,
+      type: string,
+      handler: (event: Event) => void,
+    ): void => {
+      const listener = handler as EventListener;
+      target.addEventListener(type, listener);
+      slotListeners.push({ target, type, handler: listener });
+    };
+
+    const cachedComputedDir: "rtl" | undefined =
+      typeof getComputedStyle === "function" &&
+      getComputedStyle(slot).direction === "rtl"
+        ? "rtl"
+        : undefined;
 
     const indexOf = (): number => getSlots().indexOf(slot);
 
@@ -188,7 +219,6 @@ export function attachOtpGroup(
       },
     });
     compositions.set(slot, composition);
-    detachCompositions.push(() => composition.destroy());
 
     on(slot, "paste", (event) => {
       if (composing()) {
@@ -206,17 +236,16 @@ export function attachOtpGroup(
 
     on(slot, "keydown", (event) => {
       const key = event as KeyboardEvent;
-      if (key.isComposing || key.keyCode === 229) {
+      if (
+        composition.composing ||
+        isImeComposing(key) ||
+        composition.justEnded(key)
+      ) {
         return;
       }
       const dirAttr = slot.closest("[dir]")?.getAttribute("dir")?.toLowerCase();
       const dir =
-        dirAttr === "rtl" || dirAttr === "ltr"
-          ? dirAttr
-          : typeof getComputedStyle === "function" &&
-              getComputedStyle(slot).direction === "rtl"
-            ? "rtl"
-            : undefined;
+        dirAttr === "rtl" || dirAttr === "ltr" ? dirAttr : cachedComputedDir;
       const handled = controller.handleKey({
         key: key.key,
         shiftKey: key.shiftKey,
@@ -238,9 +267,19 @@ export function attachOtpGroup(
       slot.setSelectionRange(0, slot.value.length);
       render();
     });
+
+    slotCleanups.set(slot, () => {
+      for (const listener of slotListeners) {
+        listener.target.removeEventListener(listener.type, listener.handler);
+      }
+      slotListeners.length = 0;
+      composition.destroy();
+      compositions.delete(slot);
+      slotCleanups.delete(slot);
+    });
   }
 
-  on(group, "focusout", (event) => {
+  onGroup(group, "focusout", (event) => {
     const next = (event as FocusEvent).relatedTarget as Node | null;
     if (next && group.contains(next)) {
       return;
@@ -257,14 +296,13 @@ export function attachOtpGroup(
   const detach = (): void => {
     unsubscribe();
     unsubscribeSlots?.();
-    for (const listener of listeners) {
+    for (const listener of groupListeners) {
       listener.target.removeEventListener(listener.type, listener.handler);
     }
-    listeners.length = 0;
-    for (const stop of detachCompositions.splice(0)) {
-      stop();
+    groupListeners.length = 0;
+    for (const cleanup of [...slotCleanups.values()]) {
+      cleanup();
     }
-    compositions.clear();
   };
 
   return Object.assign(detach, { refresh: render });

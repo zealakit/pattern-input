@@ -140,7 +140,13 @@ export function createFieldController<
     ? (options.value as TValue)
     : options.defaultValue;
   let approved = binding.create(resolved, initialValue);
-  let pending: { state: TState; reason: ChangeReason } | null = null;
+  let pending: {
+    state: TState;
+    reason: ChangeReason;
+    isInsert?: boolean;
+    offset?: number;
+    time?: number;
+  } | null = null;
   let destroyed = false;
   let warned = false;
   let mergeAnchor: { offset: number; time: number } | null = null;
@@ -206,6 +212,13 @@ export function createFieldController<
     const now = options.now?.() ?? Date.now();
     const isInsert = event.type === "insert";
     const offset = binding.selectionOf(approved).focus.offset;
+
+    if (controlled) {
+      pending = { state: next, reason, isInsert, offset, time: now };
+      emit(next, reason);
+      return;
+    }
+
     const merges =
       isInsert &&
       mergeAnchor !== null &&
@@ -218,12 +231,6 @@ export function createFieldController<
     mergeAnchor = isInsert
       ? { offset: binding.selectionOf(next).focus.offset, time: now }
       : null;
-
-    if (controlled) {
-      pending = { state: next, reason };
-      emit(next, reason);
-      return;
-    }
 
     approved = next;
     emit(next, reason);
@@ -303,19 +310,35 @@ export function createFieldController<
         if (pending.reason === "undo") {
           past.pop();
           future.push(previousApproved);
+          mergeAnchor = null;
         } else if (pending.reason === "redo") {
           future.pop();
           past.push(previousApproved);
+          mergeAnchor = null;
+        } else {
+          const isInsert = pending.isInsert === true;
+          const time = pending.time ?? 0;
+          const merges =
+            isInsert &&
+            mergeAnchor !== null &&
+            time - mergeAnchor.time <= MERGE_WINDOW_MS &&
+            mergeAnchor.offset === pending.offset;
+          if (!merges) {
+            pushHistory(previousApproved);
+          }
+          mergeAnchor = isInsert
+            ? { offset: binding.selectionOf(pending.state).focus.offset, time }
+            : null;
         }
         approved = pending.state;
         pending = null;
-        mergeAnchor = null;
         notify();
         return;
       }
       if (binding.sameValue(nextValue, binding.valueOf(approved))) {
         // Rejected proposal: keep the approved state (and its caret).
         pending = null;
+        reformat();
         return;
       }
     }

@@ -68,7 +68,6 @@ export class NumberOptionsError extends Error {
 }
 
 const DEFAULT_SEPARATORS = { decimal: ".", group: "," } as const;
-const cache = new WeakMap<NumberOptions, ResolvedNumberOptions>();
 
 type Separators = { readonly decimal: string; readonly group: string };
 
@@ -148,18 +147,19 @@ function resolve(options: NumberOptions): ResolvedNumberOptions {
   const decimalSeparator = options.decimalSeparator ?? localeSeparators.decimal;
   const groupSeparator = options.groupSeparator ?? localeSeparators.group;
 
-  if (decimalSeparator === "") {
+  if (
+    [...decimalSeparator].length !== 1 ||
+    /[0-9+\-\u2212]/.test(decimalSeparator)
+  ) {
     throw new NumberOptionsError("separator-char");
   }
-  if (
-    groupSeparator !== "" &&
-    (decimalSeparator === groupSeparator ||
-      /[0-9-]/.test(decimalSeparator) ||
-      /[0-9-]/.test(groupSeparator))
-  ) {
-    throw new NumberOptionsError(
-      decimalSeparator === groupSeparator ? "separators" : "separator-char",
-    );
+  if (groupSeparator !== "") {
+    if (decimalSeparator === groupSeparator) {
+      throw new NumberOptionsError("separators");
+    }
+    if (/[0-9+\-\u2212]/.test(groupSeparator)) {
+      throw new NumberOptionsError("separator-char");
+    }
   }
 
   const minimumFractionDigits = fractionDigits(
@@ -187,6 +187,12 @@ function resolve(options: NumberOptions): ResolvedNumberOptions {
     throw new NumberOptionsError("step");
   }
   const step = fromNumber(stepValue);
+  if (
+    options.largeStep !== undefined &&
+    (!Number.isFinite(options.largeStep) || options.largeStep <= 0)
+  ) {
+    throw new NumberOptionsError("step");
+  }
   const largeStep =
     options.largeStep === undefined
       ? timesTen(step)
@@ -219,15 +225,9 @@ function resolve(options: NumberOptions): ResolvedNumberOptions {
   });
 }
 
-/** Resolve options once and cache per options object identity. */
+/** Resolve number options from the current options object. */
 export function resolveNumberOptions(
   options: NumberOptions = {},
 ): ResolvedNumberOptions {
-  const cached = cache.get(options);
-  if (cached) {
-    return cached;
-  }
-  const resolved = resolve(options);
-  cache.set(options, resolved);
-  return resolved;
+  return resolve(options);
 }

@@ -2,15 +2,18 @@
 // AC-9 / FR-27..FR-29 release gates, run against the packed tarballs.
 import { execFileSync } from "node:child_process";
 import {
+  existsSync,
+  mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
   rmSync,
   statSync,
+  symlinkSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const artifacts = join(root, "artifacts");
@@ -130,20 +133,20 @@ function checkContents(dir, name) {
   }
 }
 
-function checkImport(target) {
+function checkImport(target, packageDir) {
   const entry =
     target === "svelte"
-      ? "./packages/svelte/dist/fields/number-input.js"
-      : `./packages/${target}/dist/index.js`;
+      ? join(packageDir, "dist/fields/number-input.js")
+      : join(packageDir, "dist/index.js");
   const script = `
-    const mod = await import(${JSON.stringify(entry)});
+    const mod = await import(${JSON.stringify(pathToFileURL(entry).href)});
     const hasWindow = typeof window !== "undefined";
     console.log(Object.keys(mod).length > 0, hasWindow);
   `;
   const output = execFileSync(
     process.execPath,
     ["--input-type=module", "--eval", script],
-    { cwd: root, encoding: "utf8" },
+    { cwd: packageDir, encoding: "utf8" },
   ).trim();
   if (output !== "true false") {
     fail(`${target}: import check failed (${output})`);
@@ -152,6 +155,10 @@ function checkImport(target) {
 
 const stagingRoot = mkdtempSync(join(tmpdir(), "pattern-input-check-"));
 try {
+  const rootNodeModules = join(root, "node_modules");
+  if (existsSync(rootNodeModules)) {
+    symlinkSync(rootNodeModules, join(stagingRoot, "node_modules"));
+  }
   for (const target of targets) {
     const pkgJson = JSON.parse(
       readFileSync(join(root, "packages", target, "package.json"), "utf8"),
@@ -159,13 +166,17 @@ try {
     const slug = pkgJson.name.replace(/^@/, "").replace("/", "-");
     const tarball = join(artifacts, `${slug}-${pkgJson.version}.tgz`);
     const dir = join(stagingRoot, target);
-    execFileSync("mkdir", ["-p", dir]);
+    mkdirSync(dir, { recursive: true });
     execFileSync("tar", ["-xzf", tarball, "-C", dir]);
     const packageDir = join(dir, "package");
+    const pkgNodeModules = join(root, "packages", target, "node_modules");
+    if (existsSync(pkgNodeModules)) {
+      symlinkSync(pkgNodeModules, join(dir, "node_modules"));
+    }
 
     checkManifest(packageDir, target);
     checkContents(packageDir, pkgJson.name);
-    checkImport(target);
+    checkImport(target, packageDir);
     console.log(`${pkgJson.name}: tarball checks passed`);
   }
 } finally {

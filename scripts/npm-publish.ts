@@ -425,7 +425,7 @@ function versionExists(name: string, version: string): boolean {
   );
 
   if (result.status === 0) {
-    return true;
+    return result.stdout.trim() !== "";
   }
 
   if (isNpmNotFound(result.stderr, result.stdout)) {
@@ -649,18 +649,38 @@ function assertPackedEntryPoints(
     fail(`${pkg.label} packed manifest is missing "exports".`);
   }
 
-  const rootExport = (packed.exports as Record<string, unknown>)["."];
+  const exportsMap = packed.exports as Record<string, unknown>;
+  const rootExport = exportsMap["."];
   if (!rootExport || typeof rootExport !== "object") {
     fail(`${pkg.label} packed manifest is missing the "." export.`);
   }
 
-  for (const [condition, target] of Object.entries(
-    rootExport as Record<string, unknown>,
-  )) {
-    if (typeof target === "string" && !target.startsWith("./dist/")) {
+  for (const [subpath, entry] of Object.entries(exportsMap)) {
+    if (subpath === "./package.json") {
+      continue;
+    }
+    if (typeof entry === "string") {
+      if (!entry.startsWith("./dist/")) {
+        fail(
+          `${pkg.label} packed export "${subpath}" must point into ./dist (found "${entry}").`,
+        );
+      }
+      continue;
+    }
+    if (!entry || typeof entry !== "object") {
       fail(
-        `${pkg.label} packed export "${condition}" must point into ./dist (found "${target}").`,
+        `${pkg.label} packed export "${subpath}" must be an object or string.`,
       );
+      continue;
+    }
+    for (const [condition, target] of Object.entries(
+      entry as Record<string, unknown>,
+    )) {
+      if (typeof target === "string" && !target.startsWith("./dist/")) {
+        fail(
+          `${pkg.label} packed export "${subpath}"."${condition}" must point into ./dist (found "${target}").`,
+        );
+      }
     }
   }
 }

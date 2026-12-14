@@ -2,13 +2,20 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   CONTRACT_VERSION,
+  createMaskedController,
   createNumberController,
+  createOtpController,
   getClipboardText,
   GETTER_NAMES,
   INSTANCE_API,
+  NumberOptionsError,
   PatternInputError,
   resolveNumberOptions,
   formatNumber,
+  type FieldControllerOptions,
+  type MaskedOptions,
+  type NumberOptions,
+  type OtpOptions,
   type ValueChange,
 } from "../../dist/index.js";
 import { numberBinding } from "../../dist/controller/binding.js";
@@ -280,4 +287,90 @@ test("NFR-3: getState keeps its reference when nothing changes", () => {
 
   controller.handleKey(key({ key: "Home" }));
   assert.equal(controller.getState(), first);
+});
+
+test("hardening P0.1: resolveNumberOptions rejects invalid decimalSeparator without groupSeparator and invalid largeStep", () => {
+  for (const decimalSeparator of ["5", "-", "+", "\u2212", "..", ""]) {
+    assert.throws(
+      () => resolveNumberOptions({ decimalSeparator, groupSeparator: "" }),
+      NumberOptionsError,
+    );
+  }
+  for (const largeStep of [-1, 0, Number.NaN, Number.POSITIVE_INFINITY]) {
+    assert.throws(
+      () => resolveNumberOptions({ largeStep }),
+      NumberOptionsError,
+    );
+  }
+});
+
+test("hardening P0.2: mutated options object updates setOptions without stale WeakMap cache", () => {
+  const numOpts: {
+    -readonly [
+      K in keyof FieldControllerOptions<number | null, NumberOptions>
+    ]: FieldControllerOptions<number | null, NumberOptions>[K];
+  } = {
+    decimalSeparator: ".",
+    groupSeparator: ",",
+    defaultValue: 1234.5,
+  };
+  const numCtrl = createNumberController(numOpts);
+  assert.equal(numCtrl.formattedValue, "1,234.5");
+  numOpts.decimalSeparator = ";";
+  numCtrl.setOptions(numOpts);
+  assert.equal(numCtrl.formattedValue, "1,234;5");
+
+  const maskOpts: {
+    -readonly [
+      K in keyof FieldControllerOptions<string, MaskedOptions>
+    ]: FieldControllerOptions<string, MaskedOptions>[K];
+  } = {
+    mask: "99-99",
+    defaultValue: "1234",
+  };
+  const maskCtrl = createMaskedController(maskOpts);
+  assert.equal(maskCtrl.formattedValue, "12-34");
+  maskOpts.mask = "99:99";
+  maskCtrl.setOptions(maskOpts);
+  assert.equal(maskCtrl.formattedValue, "12:34");
+
+  const otpOpts: {
+    -readonly [
+      K in keyof FieldControllerOptions<string, OtpOptions>
+    ]: FieldControllerOptions<string, OtpOptions>[K];
+  } = {
+    length: 4,
+    type: "numeric",
+  };
+  const otpCtrl = createOtpController(otpOpts);
+  otpCtrl.dispatch({ type: "insert", text: "a" });
+  assert.equal(otpCtrl.value, "");
+  otpOpts.type = "alphanumeric";
+  otpCtrl.setOptions(otpOpts);
+  otpCtrl.dispatch({ type: "insert", text: "a" });
+  assert.equal(otpCtrl.value, "a");
+});
+
+test("hardening P1.2: controlled-mode rejected edits do not corrupt undo history", () => {
+  let current: number | null = 1;
+  const options = {
+    value: current,
+    onValueChange: () => {},
+    now: () => 0,
+  };
+  const controller = createNumberController(options);
+
+  // Reject typing "2" by re-supplying value: 1
+  controller.dispatch({ type: "insert", text: "2" });
+  controller.setOptions({ ...options, value: 1 });
+  assert.equal(controller.value, 1);
+  assert.equal(controller.undo(), false, "rejected edit must not push history");
+
+  // Approve typing "9" -> value becomes 19
+  controller.dispatch({ type: "insert", text: "9" });
+  controller.setOptions({ ...options, value: 19 });
+  assert.equal(controller.value, 19);
+  assert.equal(controller.undo(), true);
+  controller.setOptions({ ...options, value: 1 });
+  assert.equal(controller.value, 1);
 });

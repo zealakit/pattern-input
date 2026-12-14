@@ -65,8 +65,6 @@ export class MaskedOptionsError extends Error {
   }
 }
 
-const cache = new WeakMap<MaskedOptions, ResolvedMaskedOptions>();
-
 function slotAccepts(token: MaskToken, char: string): boolean {
   return token.kind === "slot" && token.test.test(char);
 }
@@ -152,17 +150,11 @@ function resolve(options: MaskedOptions): ResolvedMaskedOptions {
   });
 }
 
-/** Compile the mask and resolve options once; cached per options identity. */
+/** Compile the mask and resolve options from the current options object. */
 export function resolveMaskedOptions(
   options: MaskedOptions,
 ): ResolvedMaskedOptions {
-  const cached = cache.get(options);
-  if (cached) {
-    return cached;
-  }
-  const resolved = resolve(options);
-  cache.set(options, resolved);
-  return resolved;
+  return resolve(options);
 }
 
 /** Alternative index for `raw`: custom `selectMask`, else first match wins. */
