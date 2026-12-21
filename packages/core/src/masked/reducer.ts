@@ -116,8 +116,11 @@ function applyInsert(
         const candidate = `${chars.join("")}${char}`;
         const index = pickAlternative(resolved, candidate);
         const fit = fitRaw(resolved.mask.alternatives[index], candidate);
-        if (fit.rejectedAt === undefined && fit.accepted === candidate) {
-          chars = [...candidate];
+        if (
+          fit.rejectedAt === undefined &&
+          [...fit.accepted].length === [...candidate].length
+        ) {
+          chars = [...fit.accepted];
           cursor = chars.length;
           continue;
         }

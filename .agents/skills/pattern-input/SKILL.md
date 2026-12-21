@@ -27,7 +27,7 @@ packages/core  (@zealakit/pattern-input — published peer dependency)
 ```
 
 Adapters → core only. Core imports no framework and no adapter. The pure entry imports nothing
-from `./dom`; only adapters import `./dom`. `packages/core/tsconfig.pure.json` typechecks `src/`
+from `./attach`; only adapters import `./attach`. `packages/core/tsconfig.pure.json` typechecks `src/`
 minus `src/dom/` with `lib: ["ES2022"]`, so a DOM global in the pure entry fails `pnpm typecheck`.
 
 ## Value model (D6)
@@ -57,7 +57,7 @@ Core logic is a pure reducer over explicit events — never ad-hoc DOM handlers:
 | `focus` / `blur` | focus lifecycle (blur commits) |
 | `reset` | return to the initial value |
 | `setValue` | programmatic value assignment |
-| `setSelection` | programmatic sticky-caret assignment |
+| `select` | programmatic sticky-caret assignment |
 | `step` | number field only; arrow/step navigation |
 
 Formatting and parsing are pure functions over `(rawValue, options)`. The caret is a sticky
@@ -66,7 +66,7 @@ string.
 
 ## DOM binding
 
-`@zealakit/pattern-input/dom` is the only place DOM events become controller events.
+`@zealakit/pattern-input/attach` (`src/dom/`) is the only place DOM events become controller events.
 
 - `attachInput(el, controller, { platform? })` returns a `Detach`. It maps `beforeinput`
   (`insertText`/`insertReplacementText` → insert, `insertFromPaste`/`insertFromDrop` → paste,
@@ -341,7 +341,7 @@ props. Same state + same options → same object; callers may call them every re
   `aria-invalid` (only when invalid), `aria-describedby` (consumer-supplied ids), `spellcheck`,
   `autocapitalize`.
 - OTP: `getGroupProps(state, options)`, `getSlotProps(state, index)`,
-  `getAggregateProps(state, options)` (a hidden input carrying the aggregate value for forms).
+  `getOtpHiddenInputProps(state, options)` (a hidden input carrying the aggregate value for forms).
 - Instance API: `state`, `subscribe`, `setValue`, `setSelection`, `focus`, `blur`, `clear`,
   `destroy`. Plans 06–11 fill the exact surface; plans 03–05 fill each field's getters.
 
@@ -374,7 +374,7 @@ selection; framework adapters never bind `value` reactively.
 | 04 | masked field | done |
 | 05 | OTP field | done |
 | 06 | controller, contract constants, conformance vectors | done |
-| 07 | `./dom` binding | done |
+| 07 | `./attach` binding | done |
 | 08–11 | vanilla / React / Vue / Svelte adapters | all done |
 | 12 | examples, Playwright e2e, a11y audit | done |
 | 13 | release gates: package/size/SSR checks, READMEs, skills | done |

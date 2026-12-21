@@ -1,3 +1,4 @@
+import { MAX_INPUT_CHARS } from "../shared/index.js";
 import type {
   CompiledAlternative,
   CompiledMask,
@@ -100,7 +101,7 @@ export function extractRaw(mask: CompiledMask, text: string): string {
     .filter((token): token is MaskToken => token !== null);
 
   let raw = "";
-  for (const char of text) {
+  for (const char of text.slice(0, MAX_INPUT_CHARS)) {
     for (const slot of slots) {
       const accepted = acceptChar(slot, char);
       if (accepted !== null) {

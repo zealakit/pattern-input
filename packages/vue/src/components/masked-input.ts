@@ -7,6 +7,7 @@ import {
 
 export const MaskedInput = defineComponent({
   name: "PatternInputMasked",
+  inheritAttrs: false,
   props: {
     modelValue: { type: String as PropType<string>, default: undefined },
     options: {

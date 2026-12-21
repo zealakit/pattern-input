@@ -1,5 +1,5 @@
 import { lexNumber, toNumber } from "../lexers/index.js";
-import type { FieldStatus } from "../shared/index.js";
+import { type FieldStatus, MAX_INPUT_CHARS } from "../shared/index.js";
 import type { ResolvedNumberOptions } from "./options.js";
 
 export type NumberParseFailureReason =
@@ -41,6 +41,9 @@ export function parseNumberText(
   text: string,
   resolved: ResolvedNumberOptions,
 ): NumberParseResult {
+  if (text.length > MAX_INPUT_CHARS) {
+    return { ok: false, reason: "range", at: MAX_INPUT_CHARS };
+  }
   const lexed = lexNumber(text, {
     decimal: resolved.decimalSeparator,
     group: resolved.groupSeparator,

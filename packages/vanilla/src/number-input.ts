@@ -60,6 +60,7 @@ export function createNumberInput(
   const owned = new Set<string>();
   const original = new Map<string, string | null>();
   let applied: AttributeProps = {};
+  let destroyed = false;
 
   const instance: NumberInputInstance = {
     get value() {
@@ -90,8 +91,12 @@ export function createNumberInput(
       return controller.redo();
     },
     setOptions(next) {
-      resolved = resolveNumberOptions(next);
+      if (destroyed) {
+        return;
+      }
+      const nextResolved = resolveNumberOptions(next);
       controller.setOptions(next);
+      resolved = nextResolved;
       sync();
     },
     subscribe(listener) {
@@ -101,6 +106,7 @@ export function createNumberInput(
       };
     },
     destroy() {
+      destroyed = true;
       detach();
       controller.destroy();
       for (const name of owned) {

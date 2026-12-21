@@ -146,11 +146,13 @@ export function padFraction(value: string, minFraction: number): string {
   if (!parts) {
     return "";
   }
-  const min = Math.max(0, Math.trunc(minFraction));
+  const min = Number.isFinite(minFraction)
+    ? Math.max(0, Math.trunc(minFraction))
+    : 0;
   const frac = parts.frac.padEnd(min, "0");
   const int = parts.int.replace(/^0+/, "") || "0";
-  if (int === "0" && frac === "") {
-    return "0";
+  if (int === "0" && /^0*$/.test(frac)) {
+    return frac === "" ? "0" : `0.${frac}`;
   }
   return `${parts.negative ? "-" : ""}${int}${frac === "" ? "" : `.${frac}`}`;
 }

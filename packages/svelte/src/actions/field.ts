@@ -7,18 +7,44 @@ type Attachable = { attach(node: HTMLElement): () => void };
 export function fieldAction(
   node: HTMLInputElement,
   field: Attachable,
-): ActionReturn {
-  const detach = field.attach(node);
-  return { destroy: detach };
+): ActionReturn<Attachable> {
+  let current = field;
+  let detach = current.attach(node);
+  return {
+    update(next) {
+      if (next === current) {
+        return;
+      }
+      detach();
+      current = next;
+      detach = current.attach(node);
+    },
+    destroy() {
+      detach();
+    },
+  };
 }
 
 /** Svelte action for the OTP group container. */
 export function otpGroupAction(
   node: HTMLElement,
   field: Attachable,
-): ActionReturn {
-  const detach = field.attach(node);
-  return { destroy: detach };
+): ActionReturn<Attachable> {
+  let current = field;
+  let detach = current.attach(node);
+  return {
+    update(next) {
+      if (next === current) {
+        return;
+      }
+      detach();
+      current = next;
+      detach = current.attach(node);
+    },
+    destroy() {
+      detach();
+    },
+  };
 }
 
 type OtpSlotParams = { readonly field: OtpField; readonly index: number };

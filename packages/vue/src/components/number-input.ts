@@ -4,6 +4,7 @@ import { useNumberInput } from "../composables/use-number-input.js";
 
 export const NumberInput = defineComponent({
   name: "PatternInputNumber",
+  inheritAttrs: false,
   props: {
     modelValue: { type: Number as PropType<number | null>, default: undefined },
     options: {

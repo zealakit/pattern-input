@@ -173,7 +173,10 @@ function resolve(options: NumberOptions): ResolvedNumberOptions {
     if (decimalSeparator === groupSeparator) {
       throw new NumberOptionsError("separators");
     }
-    if (/[0-9+\-\u2212]/.test(groupSeparator)) {
+    if (
+      [...groupSeparator].length !== 1 ||
+      /[0-9+\-\u2212]/.test(groupSeparator)
+    ) {
       throw new NumberOptionsError("separator-char");
     }
   }

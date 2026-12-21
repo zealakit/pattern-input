@@ -97,6 +97,7 @@ export function createOtpInput(
 
   const tracked = new WeakMap<Element, Tracked>();
   const listeners = new Set<(instance: OtpInputInstance) => void>();
+  let destroyed = false;
 
   const instance: OtpInputInstance = {
     get value() {
@@ -140,8 +141,12 @@ export function createOtpInput(
       return controller.redo();
     },
     setOptions(next) {
-      resolved = resolveOtpOptions(next);
+      if (destroyed) {
+        return;
+      }
+      const nextResolved = resolveOtpOptions(next);
       controller.setOptions(next);
+      resolved = nextResolved;
       sync();
     },
     subscribe(listener) {
@@ -151,6 +156,7 @@ export function createOtpInput(
       };
     },
     destroy() {
+      destroyed = true;
       attached();
       controller.destroy();
       restore(group);

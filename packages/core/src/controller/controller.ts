@@ -170,7 +170,11 @@ export function createFieldController<
   }
 
   /** Report a value/status change (an approved state or a controlled proposal). */
-  function emit(state: TState, reason: ChangeReason): void {
+  function emit(
+    state: TState,
+    reason: ChangeReason,
+    previousStatus: FieldStatus,
+  ): void {
     const status = binding.statusOf(state);
     options.onValueChange?.({
       value: binding.valueOf(state),
@@ -178,7 +182,9 @@ export function createFieldController<
       status,
       reason,
     });
-    options.onStatusChange?.(status);
+    if (status !== previousStatus) {
+      options.onStatusChange?.(status);
+    }
   }
 
   function pushHistory(previous: TState): void {
@@ -209,13 +215,14 @@ export function createFieldController<
       return;
     }
 
+    const previousStatus = binding.statusOf(approved);
     const now = options.now?.() ?? Date.now();
     const isInsert = event.type === "insert";
     const offset = binding.selectionOf(approved).focus.offset;
 
     if (controlled) {
       pending = { state: next, reason, isInsert, offset, time: now };
-      emit(next, reason);
+      emit(next, reason, previousStatus);
       return;
     }
 
@@ -233,7 +240,7 @@ export function createFieldController<
       : null;
 
     approved = next;
-    emit(next, reason);
+    emit(next, reason, previousStatus);
     notify();
   }
 
@@ -371,12 +378,13 @@ export function createFieldController<
     if (destroyed) {
       return;
     }
+    const previousStatus = binding.statusOf(approved);
     const next = binding.create(resolved, value);
     const changed = changedFrom(approved, next);
     if (controlled) {
       pending = { state: next, reason: "programmatic" };
       if (changed) {
-        emit(next, "programmatic");
+        emit(next, "programmatic", previousStatus);
       }
       return;
     }
@@ -384,7 +392,7 @@ export function createFieldController<
     mergeAnchor = null;
     approved = next;
     if (changed) {
-      emit(next, "programmatic");
+      emit(next, "programmatic", previousStatus);
     }
     notify();
   }
@@ -401,12 +409,13 @@ export function createFieldController<
     if (past.length === 0) {
       return false;
     }
+    const previousStatus = binding.statusOf(approved);
     const target = past[past.length - 1];
     const changed = changedFrom(approved, target);
     if (controlled) {
       pending = { state: target, reason: "undo" };
       if (changed) {
-        emit(target, "undo");
+        emit(target, "undo", previousStatus);
       }
       return true;
     }
@@ -415,7 +424,7 @@ export function createFieldController<
     mergeAnchor = null;
     approved = target;
     if (changed) {
-      emit(target, "undo");
+      emit(target, "undo", previousStatus);
     }
     notify();
     return true;
@@ -425,12 +434,13 @@ export function createFieldController<
     if (future.length === 0) {
       return false;
     }
+    const previousStatus = binding.statusOf(approved);
     const target = future[future.length - 1];
     const changed = changedFrom(approved, target);
     if (controlled) {
       pending = { state: target, reason: "redo" };
       if (changed) {
-        emit(target, "redo");
+        emit(target, "redo", previousStatus);
       }
       return true;
     }
@@ -439,7 +449,7 @@ export function createFieldController<
     mergeAnchor = null;
     approved = target;
     if (changed) {
-      emit(target, "redo");
+      emit(target, "redo", previousStatus);
     }
     notify();
     return true;

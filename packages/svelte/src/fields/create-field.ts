@@ -19,13 +19,25 @@ export function createFieldStore<
     });
   });
 
+  let attachedNode: HTMLInputElement | null = null;
+
   return {
     subscribe: store.subscribe,
     sync(): void {
       controller.setOptions(getOptions());
     },
     attach(node: HTMLInputElement): () => void {
-      return attachInput(node, controller);
+      attachedNode = node;
+      const detach = attachInput(node, controller);
+      return () => {
+        if (attachedNode === node) {
+          attachedNode = null;
+        }
+        detach();
+      };
+    },
+    getNode(): HTMLInputElement | null {
+      return attachedNode;
     },
     destroy(): void {
       controller.destroy();

@@ -43,8 +43,14 @@ export function attachOtpGroup(
    * Enter. `composing` here means "any slot is composing".
    */
   const compositions = new Map<HTMLInputElement, CompositionGuard>();
-  const composing = (): boolean =>
-    [...compositions.values()].some((guard) => guard.composing);
+  const composing = (): boolean => {
+    for (const entry of compositions.values()) {
+      if (entry.composing) {
+        return true;
+      }
+    }
+    return false;
+  };
   const slotCleanups = new Map<HTMLInputElement, () => void>();
   const groupListeners: Listener[] = [];
 
@@ -85,10 +91,6 @@ export function attachOtpGroup(
   };
 
   const render = (): void => {
-    // While composing, the browser owns the slot text: repainting would destroy it.
-    if (composing()) {
-      return;
-    }
     const state = controller.getState();
     const slots = getSlots();
     const target = resolveTarget(slots, state.activeIndex);
@@ -108,6 +110,11 @@ export function attachOtpGroup(
       }
     }
 
+    // While composing, the browser owns the slot text: repainting would destroy it.
+    if (composing()) {
+      return;
+    }
+
     for (let index = 0; index < count; index += 1) {
       const slot = slots[index];
       if (slot === undefined) {
@@ -116,8 +123,11 @@ export function attachOtpGroup(
       const expected = state.slots[index];
       if (slot.value !== expected) {
         guard.applying = true;
-        slot.value = expected;
-        guard.applying = false;
+        try {
+          slot.value = expected;
+        } finally {
+          guard.applying = false;
+        }
       }
       slot.tabIndex = index === target ? 0 : -1;
       attachSlot(slot);
@@ -164,7 +174,7 @@ export function attachOtpGroup(
 
     on(slot, "beforeinput", (event) => {
       const input = event as InputEvent;
-      if (guard.applying || composing() || input.isComposing) {
+      if (guard.applying || slot.disabled || composing() || input.isComposing) {
         return;
       }
       const inputType = input.inputType ?? "";
@@ -196,6 +206,7 @@ export function attachOtpGroup(
     on(slot, "input", (event) => {
       if (
         guard.applying ||
+        slot.disabled ||
         composing() ||
         (event as InputEvent).isComposing ||
         // Firefox fires input for insertText's composition after compositionend
@@ -221,7 +232,7 @@ export function attachOtpGroup(
     compositions.set(slot, composition);
 
     on(slot, "paste", (event) => {
-      if (composing()) {
+      if (slot.disabled || composing()) {
         return;
       }
       const text =

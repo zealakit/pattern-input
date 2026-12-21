@@ -2,6 +2,7 @@ import { fitRaw, type CompiledAlternative } from "../lexers/index.js";
 import {
   caret,
   type FieldStatus,
+  MAX_INPUT_CHARS,
   type StickySelection,
 } from "../shared/index.js";
 import { formatMasked } from "./format.js";
@@ -109,9 +110,10 @@ export function createMaskedStateFrom(
   resolved: ResolvedMaskedOptions,
   requestedRaw = "",
 ): MaskedState {
+  const bounded = requestedRaw.slice(0, MAX_INPUT_CHARS);
   const fitted = fitRaw(
-    resolved.mask.alternatives[pickAlternative(resolved, requestedRaw)],
-    requestedRaw,
+    resolved.mask.alternatives[pickAlternative(resolved, bounded)],
+    bounded,
   ).accepted;
   const initialRaw = fitted;
   const alternativeIndex = pickAlternative(resolved, initialRaw);

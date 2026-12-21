@@ -270,6 +270,9 @@ export function attachInput<
   };
 
   const onPaste = (event: Event): void => {
+    if (el.disabled || el.readOnly) {
+      return;
+    }
     const text =
       (event as ClipboardEvent).clipboardData?.getData("text/plain") ?? "";
     if (text === "") {
@@ -291,6 +294,9 @@ export function attachInput<
   };
 
   const onCut = (event: Event): void => {
+    if (el.disabled || el.readOnly) {
+      return;
+    }
     syncSelection();
     const selected = controller.getView();
     const text = selectedText(selected.text, selected.map, selected.selection);

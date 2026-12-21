@@ -57,6 +57,7 @@ export function createMaskedInput(
   const owned = new Set<string>();
   const original = new Map<string, string | null>();
   let applied: AttributeProps = {};
+  let destroyed = false;
 
   const instance: MaskedInputInstance = {
     get value() {
@@ -87,8 +88,12 @@ export function createMaskedInput(
       return controller.redo();
     },
     setOptions(next) {
-      resolved = resolveMaskedOptions(next);
+      if (destroyed) {
+        return;
+      }
+      const nextResolved = resolveMaskedOptions(next);
       controller.setOptions(next);
+      resolved = nextResolved;
       sync();
     },
     subscribe(listener) {
@@ -98,6 +103,7 @@ export function createMaskedInput(
       };
     },
     destroy() {
+      destroyed = true;
       detach();
       controller.destroy();
       for (const name of owned) {

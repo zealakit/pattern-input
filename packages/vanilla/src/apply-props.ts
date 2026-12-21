@@ -15,7 +15,7 @@ export function applyProps(
 
   for (const name of names) {
     const value = props[name];
-    if (name in previous && previous[name] === value) {
+    if (Object.hasOwn(previous, name) && previous[name] === value) {
       continue;
     }
     if (value === undefined || value === null || value === false) {

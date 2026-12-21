@@ -139,12 +139,10 @@ function compileAlternative(
     const step = char.length;
 
     if (char === "\\") {
-      const escaped = pattern[index + 1];
-      compiled.push({
-        kind: "literal",
-        char: escaped === undefined ? "\\" : escaped,
-      });
-      index += escaped === undefined ? 1 : 2;
+      const cp = pattern.codePointAt(index + 1);
+      const escaped = cp === undefined ? "\\" : String.fromCodePoint(cp);
+      compiled.push({ kind: "literal", char: escaped });
+      index += cp === undefined ? 1 : 1 + escaped.length;
       continue;
     }
 

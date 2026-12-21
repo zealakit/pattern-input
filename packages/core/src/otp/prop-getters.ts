@@ -17,6 +17,7 @@ export type OtpSlotProps = {
   readonly autocomplete: "one-time-code" | "off";
   readonly maxlength: number;
   readonly "aria-label": string;
+  readonly "aria-invalid"?: "true";
   readonly tabindex: 0 | -1;
   readonly autocorrect: "off";
   readonly spellcheck: "false";
@@ -75,6 +76,7 @@ export function getOtpSlotProps(
     autocomplete: index === 0 ? resolved.autocomplete : "off",
     maxlength: index === 0 ? resolved.length : 1,
     "aria-label": resolved.slotLabel(index, resolved.length),
+    ...(isInvalid(state, resolved) ? { "aria-invalid": "true" as const } : {}),
     tabindex: index === state.activeIndex ? 0 : -1,
     autocorrect: "off",
     spellcheck: "false",

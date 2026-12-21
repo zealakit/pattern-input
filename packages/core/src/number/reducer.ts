@@ -166,6 +166,9 @@ function applyDelete(
 
   if (start !== end) {
     const next = `${rawText.slice(0, start)}${rawText.slice(end)}`;
+    if (!acceptRawText(next, resolved)) {
+      return state;
+    }
     return buildNumberState(next, resolved, caret(start, "after"), state, {
       invalidReason: null,
     });
@@ -197,6 +200,9 @@ function applyDelete(
     return state;
   }
   const next = `${rawText.slice(0, from)}${rawText.slice(to)}`;
+  if (!acceptRawText(next, resolved)) {
+    return state;
+  }
   return buildNumberState(next, resolved, caret(from, "after"), state, {
     invalidReason: null,
   });
