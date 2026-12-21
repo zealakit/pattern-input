@@ -197,8 +197,11 @@ function compileAlternative(
       continue;
     }
 
-    const custom = tokens[char];
+    const custom = Object.hasOwn(tokens, char) ? tokens[char] : undefined;
     if (custom) {
+      if (slotsUsed >= MAX_SLOTS) {
+        throw new MaskPatternError(patternIndex, index, "bad-repeat");
+      }
       compiled.push({
         kind: "slot",
         test: cloneTest(custom.test),
@@ -212,8 +215,13 @@ function compileAlternative(
       continue;
     }
 
-    const builtin = BUILTIN_TESTS[char];
+    const builtin = Object.hasOwn(BUILTIN_TESTS, char)
+      ? BUILTIN_TESTS[char]
+      : undefined;
     if (builtin) {
+      if (slotsUsed >= MAX_SLOTS) {
+        throw new MaskPatternError(patternIndex, index, "bad-repeat");
+      }
       compiled.push({
         kind: "slot",
         test: builtin,

@@ -277,7 +277,10 @@ function applyPaste(
   const start = clampOffset(range.start, state.rawText.length);
   const end = clampOffset(range.end, state.rawText.length);
   const candidate = `${state.rawText.slice(0, start)}${parsed.rawText}${state.rawText.slice(end)}`;
-  if (!acceptRawText(candidate, resolved)) {
+  if (
+    candidate.length > MAX_INPUT_CHARS ||
+    !acceptRawText(candidate, resolved)
+  ) {
     return state;
   }
   return buildNumberState(
@@ -410,7 +413,11 @@ function applySetValue(
   resolved: ResolvedNumberOptions,
 ): NumberState {
   let rawText = "";
-  if (value !== null && !Number.isNaN(value)) {
+  if (
+    value !== null &&
+    Number.isFinite(value) &&
+    Math.abs(value) <= Number.MAX_SAFE_INTEGER
+  ) {
     const rounded = roundDecimal(
       fromNumber(value),
       resolved.maximumFractionDigits,
@@ -443,6 +450,16 @@ function sameSelection(
 }
 
 const CHANGES_TEXT = new Set(["insert", "delete", "paste", "setValue", "step"]);
+const MUTATES = new Set([
+  "insert",
+  "delete",
+  "paste",
+  "step",
+  "reset",
+  "composeStart",
+  "composeUpdate",
+  "composeEnd",
+]);
 
 /** Pure number-field reducer; a rejected event returns the same object. */
 export function numberReducer(
@@ -450,6 +467,12 @@ export function numberReducer(
   event: NumberEvent,
   resolved: ResolvedNumberOptions,
 ): NumberState {
+  if (
+    (resolved.disabled && event.type !== "setValue" && event.type !== "blur") ||
+    (resolved.readOnly && MUTATES.has(event.type))
+  ) {
+    return state;
+  }
   if (
     state.composing &&
     CHANGES_TEXT.has(event.type) &&

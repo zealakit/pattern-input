@@ -1,6 +1,6 @@
 {
   "name": "@zealakit/pattern-input-workspace",
-  "version": "1.0.0-beta.6",
+  "version": "1.0.0",
   "private": true,
   "description": "Headless, framework-agnostic behavioral primitives for specialized input fields.",
   "keywords": [
@@ -77,10 +77,10 @@
     "check:isolation": "node scripts/check-isolation.mjs"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "esbuild": "^0.28.2",
-    "oxfmt": "0.81.0",
-    "oxlint": "1.96.0",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
     "typescript": "^6.0.3"
   }
 }

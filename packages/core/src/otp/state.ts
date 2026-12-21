@@ -1,6 +1,7 @@
 import {
   caret,
   type FieldStatus,
+  MAX_INPUT_CHARS,
   type StickySelection,
 } from "../shared/index.js";
 import {
@@ -127,7 +128,34 @@ export function createOtpStateFrom(
     return base;
   }
 
-  const distributed = distributeSlots(base.slots, initial, 0, resolved.length);
+  let sanitized = "";
+  const numeric = resolved.type === "numeric";
+  const capped = initial.slice(0, MAX_INPUT_CHARS);
+  for (const char of capped) {
+    if (sanitized.length >= resolved.length) {
+      break;
+    }
+    const valid = numeric ? /^[0-9]$/.test(char) : /^[A-Za-z0-9]$/.test(char);
+    if (!valid) {
+      continue;
+    }
+    sanitized +=
+      resolved.transform === "upper"
+        ? char.toUpperCase()
+        : resolved.transform === "lower"
+          ? char.toLowerCase()
+          : char;
+  }
+  if (sanitized === "") {
+    return base;
+  }
+
+  const distributed = distributeSlots(
+    base.slots,
+    sanitized,
+    0,
+    resolved.length,
+  );
   const nextEmpty = firstEmptyIndex(distributed.slots);
   const activeIndex = nextEmpty === -1 ? resolved.length - 1 : nextEmpty;
   return buildOtpState(base, distributed.slots, activeIndex, resolved);

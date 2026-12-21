@@ -43,7 +43,10 @@ export function toReactProps(
 ): Record<string, unknown> {
   const mapped: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(props)) {
-    mapped[REACT_PROP_NAMES[key] ?? key] = value;
+    const target = Object.hasOwn(REACT_PROP_NAMES, key)
+      ? REACT_PROP_NAMES[key]!
+      : key;
+    mapped[target] = value;
   }
   return mapped;
 }

@@ -65,6 +65,9 @@ export function useInputElement<
   let element: HTMLInputElement | null = null;
 
   const inputRef = (node: HTMLInputElement | null): void => {
+    if (node === element) {
+      return;
+    }
     detach?.();
     detach = null;
     element = node;

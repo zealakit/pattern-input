@@ -45,7 +45,11 @@ function canonicalFromParts(
   frac: string,
 ): string {
   const whole = int.replace(/^0+/, "") || "0";
-  const fraction = frac.replace(/0+$/, "");
+  let end = frac.length;
+  while (end > 0 && frac.charCodeAt(end - 1) === 48) {
+    end -= 1;
+  }
+  const fraction = frac.slice(0, end);
   if (whole === "0" && fraction === "") {
     return "0";
   }

@@ -77,7 +77,11 @@ export function createNumberStateFrom(
   initial: number | null,
 ): NumberState {
   const rawText =
-    initial === null || Number.isNaN(initial) ? "" : fromNumber(initial);
+    initial === null ||
+    !Number.isFinite(initial) ||
+    Math.abs(initial) > Number.MAX_SAFE_INTEGER
+      ? ""
+      : fromNumber(initial);
   const base: NumberState = {
     kind: "number",
     rawText,

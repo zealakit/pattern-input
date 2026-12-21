@@ -78,17 +78,25 @@ const localeCache = new Map<string, Separators>();
 function separatorsFromLocale(locale: string): Separators {
   const cached = localeCache.get(locale);
   if (cached) {
+    localeCache.delete(locale);
+    localeCache.set(locale, cached);
     return cached;
   }
   const separators = readSeparators(locale);
+  if (!separators) {
+    return DEFAULT_SEPARATORS;
+  }
   if (localeCache.size >= MAX_LOCALE_CACHE) {
-    localeCache.clear();
+    const oldest = localeCache.keys().next().value;
+    if (oldest !== undefined) {
+      localeCache.delete(oldest);
+    }
   }
   localeCache.set(locale, separators);
   return separators;
 }
 
-function readSeparators(locale: string): Separators {
+function readSeparators(locale: string): Separators | null {
   try {
     const parts = new Intl.NumberFormat(locale).formatToParts(1234567.5);
     let decimal: string = DEFAULT_SEPARATORS.decimal;
@@ -100,9 +108,9 @@ function readSeparators(locale: string): Separators {
         group = part.value;
       }
     }
-    return { decimal, group };
+    return Object.freeze({ decimal, group });
   } catch {
-    return DEFAULT_SEPARATORS;
+    return null;
   }
 }
 
@@ -121,9 +129,17 @@ function timesTen(value: string): string {
     point >= digits.length
       ? `${digits}${"0".repeat(point - digits.length)}`
       : `${digits.slice(0, point)}.${digits.slice(point)}`;
-  const trimmed = shifted.includes(".")
-    ? shifted.replace(/0+$/, "").replace(/\.$/, "")
-    : shifted;
+  let trimmed = shifted;
+  if (shifted.includes(".")) {
+    let end = shifted.length;
+    while (end > 0 && shifted.charCodeAt(end - 1) === 48) {
+      end -= 1;
+    }
+    if (end > 0 && shifted.charCodeAt(end - 1) === 46) {
+      end -= 1;
+    }
+    trimmed = shifted.slice(0, end);
+  }
   return `${negative ? "-" : ""}${trimmed || "0"}`;
 }
 
@@ -175,9 +191,15 @@ function resolve(options: NumberOptions): ResolvedNumberOptions {
   }
 
   if (
-    options.min !== undefined &&
-    options.max !== undefined &&
-    options.min > options.max
+    (options.min !== undefined &&
+      (!Number.isFinite(options.min) ||
+        Math.abs(options.min) > Number.MAX_SAFE_INTEGER)) ||
+    (options.max !== undefined &&
+      (!Number.isFinite(options.max) ||
+        Math.abs(options.max) > Number.MAX_SAFE_INTEGER)) ||
+    (options.min !== undefined &&
+      options.max !== undefined &&
+      options.min > options.max)
   ) {
     throw new NumberOptionsError("range");
   }

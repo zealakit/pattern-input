@@ -46,9 +46,9 @@ export function createOtpSlotRegistry(): OtpSlotRegistry {
 
   const registry: OtpSlotRegistry = {
     register(index, element) {
-      if (!Number.isInteger(index) || index < 0) {
+      if (!Number.isInteger(index) || index < 0 || index >= 32) {
         throw new RangeError(
-          `OTP slot index must be an integer >= 0: ${index}`,
+          `OTP slot index must be an integer between 0 and 31: ${index}`,
         );
       }
       if (elements.get(index) !== element) {
@@ -88,9 +88,13 @@ export function createOtpSlotRegistry(): OtpSlotRegistry {
         if (elements.size === 0) {
           snapshot = EMPTY;
         } else {
-          const list: (HTMLInputElement | undefined)[] = new Array(
-            Math.max(...elements.keys()) + 1,
-          );
+          let max = 0;
+          for (const key of elements.keys()) {
+            if (key > max) {
+              max = key;
+            }
+          }
+          const list: (HTMLInputElement | undefined)[] = new Array(max + 1);
           for (const [index, element] of elements) {
             list[index] = element;
           }

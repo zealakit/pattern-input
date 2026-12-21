@@ -23,10 +23,15 @@ export function useOtpInput(options: MaybeRefOrGetter<OtpInputOptions>) {
 
   const registry = createOtpSlotRegistry();
   let detach: (() => void) | null = null;
+  let currentElement: HTMLElement | null = null;
 
   const groupRef = (element: HTMLElement | null): void => {
+    if (element === currentElement) {
+      return;
+    }
     detach?.();
     detach = null;
+    currentElement = element;
     if (element !== null) {
       detach = attachOtpGroup(element, controller, registry);
     }

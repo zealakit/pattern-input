@@ -131,17 +131,15 @@ function applyInsert(
     const acceptedChars = [...accepted];
     const candidateChars = [...chars];
     candidateChars.splice(cursor, 0, ...acceptedChars);
-    if (acceptedChars.length > 1) {
-      const candidate = candidateChars.join("");
-      const nextAlt =
-        resolved.mask.alternatives[pickAlternative(resolved, candidate)];
-      const fit = fitRaw(nextAlt, candidate);
-      if (
-        fit.rejectedAt !== undefined ||
-        [...fit.accepted].length !== candidateChars.length
-      ) {
-        return state;
-      }
+    const candidate = candidateChars.join("");
+    const nextAlt =
+      resolved.mask.alternatives[pickAlternative(resolved, candidate)];
+    const fit = fitRaw(nextAlt, candidate);
+    if (
+      fit.rejectedAt !== undefined ||
+      [...fit.accepted].length !== candidateChars.length
+    ) {
+      return state;
     }
     chars = candidateChars;
     cursor += acceptedChars.length;
@@ -323,6 +321,16 @@ function sameSelection(
 }
 
 const CHANGES_TEXT = new Set(["insert", "delete", "paste", "setValue"]);
+const MUTATES = new Set([
+  "insert",
+  "delete",
+  "paste",
+  "step",
+  "reset",
+  "composeStart",
+  "composeUpdate",
+  "composeEnd",
+]);
 
 /** Pure masked-field reducer; rejected events return the same object. */
 export function maskedReducer(
@@ -330,6 +338,12 @@ export function maskedReducer(
   event: MaskedEvent,
   resolved: ResolvedMaskedOptions,
 ): MaskedState {
+  if (
+    (resolved.disabled && event.type !== "setValue" && event.type !== "blur") ||
+    (resolved.readOnly && MUTATES.has(event.type))
+  ) {
+    return state;
+  }
   if (state.composing && CHANGES_TEXT.has(event.type)) {
     return state;
   }

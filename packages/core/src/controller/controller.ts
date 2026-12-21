@@ -344,7 +344,19 @@ export function createFieldController<
     }
 
     if (!binding.sameValue(nextValue, binding.valueOf(approved))) {
-      approved = binding.create(resolved, nextValue);
+      const nextApproved = binding.create(resolved, nextValue);
+      if (
+        binding.sameValue(
+          binding.valueOf(nextApproved),
+          binding.valueOf(approved),
+        )
+      ) {
+        if (!pending) {
+          reformat();
+        }
+        return;
+      }
+      approved = nextApproved;
       pending = null;
       mergeAnchor = null;
       notify();

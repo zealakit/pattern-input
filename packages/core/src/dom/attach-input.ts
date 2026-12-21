@@ -1,5 +1,9 @@
 import type { FieldController } from "../controller/controller.js";
-import { indexToAnchor, type KeyPlatform } from "../shared/index.js";
+import {
+  indexToAnchor,
+  type KeyPlatform,
+  MAX_INPUT_CHARS,
+} from "../shared/index.js";
 import {
   createCompositionGuard,
   isImeComposing,
@@ -135,7 +139,13 @@ export function attachInput<
 
   const onBeforeInput = (event: Event): void => {
     const input = event as InputEvent;
-    if (guard.applying || composition.composing || input.isComposing) {
+    if (
+      guard.applying ||
+      el.disabled ||
+      el.readOnly ||
+      composition.composing ||
+      input.isComposing
+    ) {
       return;
     }
     const inputType = input.inputType ?? "";
@@ -170,6 +180,8 @@ export function attachInput<
   const onInput = (event: Event): void => {
     if (
       guard.applying ||
+      el.disabled ||
+      el.readOnly ||
       composition.composing ||
       (event as InputEvent).isComposing ||
       // Firefox fires input for insertText's composition after compositionend
@@ -216,8 +228,14 @@ export function attachInput<
     }
 
     if (diff.inserted !== "") {
-      const eventType = [...diff.inserted].length > 1 ? "paste" : "insert";
-      dispatch({ type: eventType, text: diff.inserted });
+      if (diff.inserted.length > MAX_INPUT_CHARS) {
+        render();
+        return;
+      }
+      const first = diff.inserted.codePointAt(0);
+      const isMulti =
+        first !== undefined && diff.inserted.length > (first > 0xffff ? 2 : 1);
+      dispatch({ type: isMulti ? "paste" : "insert", text: diff.inserted });
     } else if (rawStart !== -1 && rawEnd > rawStart) {
       dispatch({ type: "delete", direction: "backward", unit: "char" });
     }

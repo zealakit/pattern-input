@@ -122,6 +122,9 @@ export function otpReducer(
   event: OtpEvent,
   resolved: ResolvedOtpOptions,
 ): OtpState {
+  if (resolved.disabled && event.type !== "setValue" && event.type !== "blur") {
+    return state;
+  }
   if (
     state.composing &&
     (event.type === "insert" ||

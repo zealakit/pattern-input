@@ -16,16 +16,22 @@ export function paintInput(
 
   if (el.value !== view.text) {
     guard.applying = true;
-    el.value = view.text;
-    guard.applying = false;
+    try {
+      el.value = view.text;
+    } finally {
+      guard.applying = false;
+    }
     valueChanged = true;
   }
 
   const range = selectionToIndices(view.map, view.selection);
   if (el.selectionStart !== range.start || el.selectionEnd !== range.end) {
     guard.applying = true;
-    el.setSelectionRange(range.start, range.end);
-    guard.applying = false;
+    try {
+      el.setSelectionRange(range.start, range.end);
+    } finally {
+      guard.applying = false;
+    }
   }
 
   return { valueChanged };
